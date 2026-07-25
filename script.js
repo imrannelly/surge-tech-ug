@@ -1,4 +1,5 @@
 ﻿const products = []
+const productUrl = (product) => `/${({ phones: 'phones', laptops: 'laptops', macbooks: 'macbooks', accessories: 'accessories', services: 'services' }[product.category] || 'products')}/${encodeURIComponent(product.slug || product.id)}`
 let currentSlide = 0
 let autoplayTimer = null
 let selectedProduct = null
@@ -50,7 +51,7 @@ function renderCollection(title, items, pageLink) {
             const stars = createStars(product.rating || 4)
 
             return `
-              <article class="product-card" onclick="window.location.href='product.html?id=${encodeURIComponent(product.id)}'">
+              <article class="product-card" onclick="window.location.href='${productUrl(product)}'">
                 <div class="product-image">
                   <img src="${product.images[0]}" alt="${product.name}" />
                   ${discount > 0 ? `<div class="discount-badge">${discount}% OFF</div>` : ''}
@@ -62,7 +63,7 @@ function renderCollection(title, items, pageLink) {
                     <span class="current-price">${product.price}</span>
                     ${originalValue ? `<span class="original-price">${product.originalPrice}</span>` : ''}
                   </div>
-                  <button class="add-btn" onclick="event.stopPropagation(); window.location.href='product.html?id=${encodeURIComponent(product.id)}'">View Details</button>
+                  <button class="add-btn" onclick="event.stopPropagation(); window.location.href='${productUrl(product)}'">View Details</button>
                 </div>
               </article>
             `
@@ -93,8 +94,9 @@ function renderProductDetail() {
   if (!container) return
 
   const params = new URLSearchParams(window.location.search)
-  const productId = params.get('id')
-  const product = products.find((p) => p.id === productId)
+  const pathSegments = window.location.pathname.split('/').filter(Boolean)
+  const productId = params.get('id') || (pathSegments.length >= 2 ? pathSegments[pathSegments.length - 1] : '')
+  const product = products.find((p) => p.id === productId || p.slug === productId)
 
   if (!product) {
     container.innerHTML = '<p>Product not found. Please return to the homepage.</p>'
@@ -273,7 +275,7 @@ function initSearchOverlay() {
     found.slice(0, 50).forEach((product) => {
       const link = document.createElement('a')
       link.className = 'search-item'
-      link.href = 'product.html?id=' + encodeURIComponent(product.id)
+      link.href = productUrl(product)
 
       const img = document.createElement('img')
       img.src = product.images[0] || 'https://via.placeholder.com/120x120?text=No+Image'

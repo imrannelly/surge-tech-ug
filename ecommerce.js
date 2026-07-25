@@ -77,10 +77,23 @@ const SurgeStore = (() => {
   const parsePrice = (value) => Number(String(value || "").replace(/[^0-9]/g, "")) || 0;
   const money = (value) => `UGX ${Number(value || 0).toLocaleString("en-US")}`;
   const productById = (id) => state.products.find((product) => product.id === id);
+  const productHref = (product) => window.SurgeSEO?.productPath(product) || `/${({ phones: "phones", laptops: "laptops", macbooks: "macbooks", accessories: "accessories", services: "services" }[product.category] || "products")}/${encodeURIComponent(product.slug || product.id)}`;
   const storefrontProducts = () => state.products.filter((product) => product.active !== false);
   const whatsappIcon = '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.04 3.2A12.73 12.73 0 0 0 5.12 22.45L3.2 29l6.72-1.77A12.73 12.73 0 1 0 16.04 3.2Zm0 2.32a10.4 10.4 0 0 1 8.84 15.88 10.4 10.4 0 0 1-13.88 3.7l-.48-.28-3.98 1.05 1.06-3.86-.32-.5A10.41 10.41 0 0 1 16.04 5.52Zm-4.3 5.54c-.24 0-.63.09-.96.45-.33.36-1.26 1.23-1.26 3s1.29 3.48 1.47 3.72c.18.24 2.49 3.98 6.16 5.42 3.04 1.2 3.66.96 4.32.9.66-.06 2.13-.87 2.43-1.71.3-.84.3-1.56.21-1.71-.09-.15-.33-.24-.69-.42-.36-.18-2.13-1.05-2.46-1.17-.33-.12-.57-.18-.81.18-.24.36-.93 1.17-1.14 1.41-.21.24-.42.27-.78.09-.36-.18-1.52-.56-2.9-1.79-1.07-.95-1.79-2.13-2-2.49-.21-.36-.02-.55.16-.73.16-.16.36-.42.54-.63.18-.21.24-.36.36-.6.12-.24.06-.45-.03-.63-.09-.18-.81-1.95-1.11-2.67-.29-.7-.59-.6-.81-.61h-.69Z"/></svg>';
   const titleFor = (category) =>
     ({ phones: "Phones", laptops: "Laptops", macbooks: "MacBooks", accessories: "Accessories", services: "Services", all: "Products" }[category] || "Products");
+  const LANDING_PAGES = {
+    "used-laptops-kampala": { title: "Used Laptops in Kampala | Tested UK-Used Stock | Surge Tech UG", description: "Browse tested UK-used laptops in Kampala from Surge Tech UG. Compare Dell, HP, Lenovo and more with clear specifications, support and delivery options.", h1: "Used laptops in Kampala", intro: "Find practical, tested UK-used laptops for work, study and business at Surge Tech UG in Kampala. Each listing shows key specifications so you can compare options before ordering.", guide: "Choose a laptop around the software you use most. Check the processor generation, RAM, storage and screen size, then ask our team about availability and delivery before you buy.", match: (p) => p.category === "laptops" && /used/i.test(p.condition || "") },
+    "laptops-kampala": { title: "Laptops in Kampala, Uganda | Dell, HP & Lenovo | Surge Tech UG", description: "Shop laptops in Kampala from Surge Tech UG. Explore tested Dell, HP, Lenovo and Asus laptops for school, work and business in Uganda.", h1: "Laptops in Kampala", intro: "Explore laptops for office work, university, creative tasks and everyday use. Surge Tech UG lists tested options with specifications, pricing and helpful ordering support in Kampala.", guide: "For browsing and office work, prioritise a reliable processor and SSD. For heavier work, consider more RAM, storage and a suitable display size.", match: (p) => p.category === "laptops" },
+    "phones-kampala": { title: "Phones in Kampala, Uganda | Tested Smartphones | Surge Tech UG", description: "Shop tested phones in Kampala, Uganda. Find iPhones, Samsung, Tecno, Infinix and Redmi smartphones with support from Surge Tech UG.", h1: "Phones in Kampala", intro: "Shop smartphones for calls, photos, business apps and everyday use in Kampala. Compare available iPhones and Android phones, then confirm stock and delivery with Surge Tech UG.", guide: "Compare storage, battery condition, camera needs and the apps you rely on. Ask about the current condition and availability before placing an order.", match: (p) => p.category === "phones" },
+    "macbooks-kampala": { title: "MacBooks in Kampala, Uganda | MacBook Air & Pro | Surge Tech UG", description: "Buy tested MacBook Air and MacBook Pro laptops in Kampala from Surge Tech UG. Compare Apple MacBook specifications, prices and availability.", h1: "MacBooks in Kampala", intro: "Browse MacBook Air and MacBook Pro options for study, business and creative work. Our Kampala team can help you compare storage, memory and processor choices.", guide: "Match the MacBook to your workflow. More memory and storage help with creative apps and larger files, while a lightweight Air suits portable daily work.", match: (p) => p.category === "macbooks" && /apple|macbook/i.test(`${p.brand} ${p.name}`) },
+    "iphone-kampala": { title: "iPhones in Kampala, Uganda | Tested Apple iPhones | Surge Tech UG", description: "Shop tested iPhones in Kampala, Uganda from Surge Tech UG. Compare available Apple iPhone models, storage, condition and delivery options.", h1: "iPhones in Kampala", intro: "Find iPhones for communication, photography, social media and mobile work. Check available storage and condition, then contact Surge Tech UG in Kampala to confirm the right model.", guide: "Choose storage based on your photos, videos and apps. For a pre-owned iPhone, ask about battery condition, included accessories and availability.", match: (p) => p.category === "phones" && /apple|iphone/i.test(`${p.brand} ${p.subcategory} ${p.name}`) },
+    "hp-laptops-uganda": { title: "HP Laptops in Uganda | Tested HP Laptops | Surge Tech UG", description: "Browse tested HP laptops in Uganda from Surge Tech UG. Find HP EliteBook, ProBook and other laptops with specifications and Kampala delivery support.", h1: "HP laptops in Uganda", intro: "Explore HP laptops suitable for office work, learning and business. Surge Tech UG helps customers in Kampala and across Uganda compare HP options by RAM, storage and processor.", guide: "HP EliteBook and ProBook lines are popular for dependable office use. Compare the generation, RAM and SSD capacity with the work you plan to do.", match: (p) => p.category === "laptops" && String(p.brand).toLowerCase() === "hp" },
+    "dell-laptops-uganda": { title: "Dell Laptops in Uganda | Tested Dell Latitude & XPS | Surge Tech UG", description: "Shop tested Dell laptops in Uganda from Surge Tech UG. Compare Dell Latitude, XPS and Inspiron specifications, availability and Kampala delivery support.", h1: "Dell laptops in Uganda", intro: "Discover Dell laptops for work, school and business in Uganda. Use the product details to compare Latitude, XPS and Inspiron options before confirming stock with Surge Tech UG.", guide: "Dell Latitude models are a practical choice for professional work. Check processor generation, ports, RAM and SSD storage to fit your day-to-day needs.", match: (p) => p.category === "laptops" && String(p.brand).toLowerCase() === "dell" },
+    "lenovo-laptops-uganda": { title: "Lenovo Laptops in Uganda | Tested ThinkPad & Yoga | Surge Tech UG", description: "Browse tested Lenovo laptops in Uganda from Surge Tech UG. Compare ThinkPad, Yoga and IdeaPad laptops with support from our Kampala store.", h1: "Lenovo laptops in Uganda", intro: "Shop Lenovo laptops for reliable daily work, study and travel. Surge Tech UG lists available ThinkPad, Yoga and IdeaPad options for customers in Kampala and Uganda.", guide: "ThinkPad models suit keyboard-heavy work, while Yoga models offer flexible use. Compare portability, storage and memory before you choose.", match: (p) => p.category === "laptops" && String(p.brand).toLowerCase() === "lenovo" },
+    "computer-accessories-kampala": { title: "Computer Accessories in Kampala | Chargers, Storage & More | Surge Tech UG", description: "Shop computer accessories in Kampala, Uganda including laptop chargers, storage, stands, keyboards, mice and hubs from Surge Tech UG.", h1: "Computer accessories in Kampala", intro: "Find useful computer accessories for your laptop, desk and mobile setup. Browse chargers, mice, keyboards, storage, stands and connectivity essentials in Kampala.", guide: "Check compatibility before ordering: confirm your laptop port type, charger wattage, storage connection and preferred device size.", match: (p) => p.category === "accessories" },
+    "laptop-repair-kampala": { title: "Laptop Repair in Kampala, Uganda | Surge Tech UG", description: "Request laptop repair, software installation, diagnosis and replacement support in Kampala from Surge Tech UG. Chat with our team about your device issue.", h1: "Laptop repair in Kampala", intro: "Get help with laptop repair, diagnostics, software installation and replacement needs in Kampala. Select a relevant service and contact Surge Tech UG for next steps.", guide: "Describe the laptop model, the issue, when it started and any error messages. Back up important files when possible before bringing in a device.", match: (p) => p.category === "services" && (p.serviceGroup === "repair" || /laptop|software|diagnosis|replacement/i.test(p.name || "")) },
+  };
   const cleanPhone = (value) => String(value || "").replace(/[^\d+]/g, "");
   const supabaseReady = () => Boolean(SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey);
   const currentPageName = () => (location.pathname.split("/").pop() || "index.html").toLowerCase();
@@ -816,14 +829,14 @@ const SurgeStore = (() => {
     return `
       <article class="product-card ${product.category === "services" ? "service-card" : ""}">
         <button class="wishlist-btn ${activeWish}" data-wish="${product.id}" onclick="event.stopPropagation(); SurgeStore.toggleWishlist('${product.id}')" aria-label="Save ${product.name}">♡</button>
-        <a class="product-media" href="product.html?id=${encodeURIComponent(product.id)}" aria-label="View ${product.name}">
-          <img loading="${options.eager ? "eager" : "lazy"}" decoding="async" width="320" height="320" src="${imageFor(product)}" onerror="this.onerror=null;this.src='${fallback}'" alt="${product.name}">
+        <a class="product-media" href="${productHref(product)}" aria-label="View ${product.name}">
+          <img loading="${options.eager ? "eager" : "lazy"}" decoding="async" width="320" height="320" src="${imageFor(product)}" onerror="this.onerror=null;this.src='${fallback}'" alt="${window.SurgeSEO?.productAlt(product) || product.name}">
           ${discount ? `<span class="discount-tag">-${discount}%</span>` : ""}
           <span class="stock-pill">${(product.stock || 0) > 0 ? "In stock" : "Pre-order"}</span>
         </a>
         <a class="card-wa" href="${whatsAppLink(product)}" target="_blank" rel="noopener" aria-label="Ask about ${product.name} on WhatsApp">${whatsappIcon}</a>
         <div class="product-body">
-          <a class="product-name product-name-link" href="product.html?id=${encodeURIComponent(product.id)}">${product.name}</a>
+          <a class="product-name product-name-link" href="${productHref(product)}">${product.name}</a>
           <div class="product-specs">${shortDetails(product)}</div>
           <div class="rating"><span>${stars(product.rating)}</span> <small>${product.rating || 4.5} (${product.reviews || 0})</small></div>
           <div class="price-box">
@@ -832,7 +845,7 @@ const SurgeStore = (() => {
           </div>
           <div class="card-actions">
             <button class="btn-primary" data-add="${product.id}">Add to Cart</button>
-            <a class="quick-view" href="product.html?id=${encodeURIComponent(product.id)}">View details</a>
+            <a class="quick-view" href="${productHref(product)}">View details</a>
           </div>
         </div>
       </article>
@@ -1129,6 +1142,30 @@ const SurgeStore = (() => {
     refreshCategory();
   }
 
+  function renderLanding(root) {
+    const slug = location.pathname.split("/").filter(Boolean).pop() || "";
+    const landing = LANDING_PAGES[slug] || LANDING_PAGES["laptops-kampala"];
+    const matching = storefrontProducts().filter(landing.match).sort((a, b) => (b.reviews || 0) - (a.reviews || 0));
+    const brands = [...new Set(matching.map((product) => brandLabel(product.brand)).filter(Boolean))].slice(0, 6);
+    const links = Object.entries(LANDING_PAGES).filter(([key]) => key !== slug);
+    const faqs = [
+      { q: `How do I buy ${landing.h1.toLowerCase()} from Surge Tech UG?`, a: "Browse the available listings, then use the product page to confirm stock, price, warranty details and delivery options with the Surge Tech UG team." },
+      { q: "Do you offer delivery in Kampala and Uganda?", a: "Delivery in Kampala and upcountry delivery can be arranged after an order is confirmed. Contact Surge Tech UG before purchase for the current delivery options." },
+      { q: "Can I ask questions before ordering?", a: "Yes. Use the product page or WhatsApp contact option to ask about specifications, condition, availability and the right option for your needs." },
+    ];
+    window.SurgeSEO?.updateLanding({ ...landing, slug, faqs });
+    root.innerHTML = `
+      <section class="page-hero"><span class="eyebrow">Surge Tech UG · Kampala, Uganda</span><h1>${landing.h1}</h1><p>${landing.intro}</p></section>
+      <section class="section trust-card"><h2>Why buy from Surge Tech UG</h2><p>We help customers compare practical technology choices with clear specifications, responsive WhatsApp support and delivery guidance for Kampala and Uganda.</p><div class="trust-strip"><div>Tested products</div><div>Clear specifications</div><div>Kampala delivery support</div><div>Helpful after-sale guidance</div></div></section>
+      <section class="section"><div class="section-head"><div><h2>Popular products</h2><span>Relevant options currently available from Surge Tech UG</span></div><a href="${landing.h1.toLowerCase().includes("repair") ? "services.html" : "index.html"}">Browse all products</a></div><div class="product-grid">${matching.length ? matching.slice(0, 12).map(productCard).join("") : '<div class="empty-state"><h3>Availability changes regularly</h3><p>Contact Surge Tech UG on WhatsApp for the latest options and recommendations.</p></div>'}</div></section>
+      <section class="section"><div class="section-head"><h2>Featured brands</h2></div><p>${brands.length ? brands.map((brand) => `<a href="${landing.h1.toLowerCase().includes("repair") ? "services.html" : landing.h1.toLowerCase().includes("accessories") ? "accessories.html" : "Laptops.html"}">${brand}</a>`).join(" · ") : "Surge Tech UG services"}</p></section>
+      <section class="section trust-card"><h2>Buying guide</h2><p>${landing.guide}</p></section>
+      <section class="section"><div class="section-head"><h2>Frequently asked questions</h2></div>${faqs.map((faq) => `<details><summary>${faq.q}</summary><p>${faq.a}</p></details>`).join("")}</section>
+      <section class="section trust-card"><h2>Need help choosing?</h2><p>Tell us what you need, your budget and where you are located. Our team can help you compare available options.</p><a class="btn-whatsapp" href="${whatsAppLink()}" target="_blank" rel="noopener">Chat with Surge Tech UG</a></section>
+      <nav class="section" aria-label="Related Kampala technology pages"><h2>Explore more in Kampala and Uganda</h2><p>${links.map(([key, item]) => `<a href="/${key}">${item.h1}</a>`).join(" · ")}</p></nav>
+    `;
+  }
+
   function refreshCategory() {
     const grid = document.querySelector("[data-category-grid]");
     if (!grid) return;
@@ -1158,9 +1195,12 @@ const SurgeStore = (() => {
 
   function renderProduct(root) {
     const products = storefrontProducts();
-    const id = new URLSearchParams(location.search).get("id") || products[0]?.id;
-    const product = productById(id) || products[0];
+    const queryId = new URLSearchParams(location.search).get("id");
+    const pathSegments = location.pathname.split("/").filter(Boolean);
+    const id = queryId || (pathSegments.length >= 2 ? pathSegments[pathSegments.length - 1] : products[0]?.id);
+    const product = productById(id) || products.find((item) => item.slug === id) || products[0];
     if (!product) return;
+    window.SurgeSEO?.updateProduct(product);
     const galleryImages = imagesFor(product);
     const fallback = imageFallbackFor(product);
     const productColors = Array.isArray(product.colors) ? product.colors.filter(Boolean) : [];
@@ -1170,9 +1210,9 @@ const SurgeStore = (() => {
     save();
     const similar = products.filter((item) => item.category === product.category && item.id !== product.id).slice(0, 5);
     root.innerHTML = `
-      <nav class="section"><a href="index.html">Home</a> / <a href="${categoryHref(product.category)}">${titleFor(product.category)}</a> / ${product.name}</nav>
+      <nav class="section" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="${categoryHref(product.category)}">${titleFor(product.category)}</a> / ${product.name}</nav>
       <div class="detail-layout">
-        <div><div class="gallery-main"><img data-main-img decoding="async" width="700" height="700" src="${galleryImages[0]}" onerror="this.onerror=null;this.src='${fallback}'" alt="${product.name}"></div><div class="gallery-thumbs">${galleryImages.map((src, index) => `<button class="${index === 0 ? "active" : ""}" data-thumb="${src}"><img loading="lazy" decoding="async" width="80" height="80" src="${src}" onerror="this.onerror=null;this.src='${fallback}'" alt="${product.name} thumbnail ${index + 1}"></button>`).join("")}</div>${galleryImages.length === 1 ? '<p class="gallery-note">More photos can be shared on WhatsApp before purchase.</p>' : ''}</div>
+        <div><div class="gallery-main"><img data-main-img decoding="async" width="700" height="700" src="${galleryImages[0]}" onerror="this.onerror=null;this.src='${fallback}'" alt="${window.SurgeSEO?.productAlt(product) || product.name}"></div><div class="gallery-thumbs">${galleryImages.map((src, index) => `<button class="${index === 0 ? "active" : ""}" data-thumb="${src}"><img loading="lazy" decoding="async" width="80" height="80" src="${src}" onerror="this.onerror=null;this.src='${fallback}'" alt="${window.SurgeSEO?.productAlt(product, index) || `${product.name} thumbnail ${index + 1}`}"></button>`).join("")}</div>${galleryImages.length === 1 ? '<p class="gallery-note">More photos can be shared on WhatsApp before purchase.</p>' : ''}</div>
         <div class="detail-card">
           <span class="eyebrow">${(product.brand || "Surge Tech").toUpperCase()}</span><h1>${product.name}</h1>
           <div class="rating">${stars(product.rating)} (${product.reviews || 0} reviews)</div><div class="stock">${(product.stock || 0) > 0 ? "Available now" : "Pre-order"} · ${product.condition}</div>
@@ -2010,7 +2050,7 @@ const SurgeStore = (() => {
         .sort((a, b) => b.score - a.score)
         .slice(0, 8);
       suggestions.innerHTML = found.length
-        ? found.map(({ product }) => `<a class="suggestion-item" href="product.html?id=${encodeURIComponent(product.id)}"><img loading="lazy" decoding="async" width="52" height="52" src="${imageFor(product)}" onerror="this.onerror=null;this.src='${imageFallbackFor(product)}'" alt="${product.name}"><span><strong>${product.name}</strong><br><small>${displayPrice(product)}</small></span><small>${titleFor(product.category)}</small></a>`).join("")
+        ? found.map(({ product }) => `<a class="suggestion-item" href="${productHref(product)}"><img loading="lazy" decoding="async" width="52" height="52" src="${imageFor(product)}" onerror="this.onerror=null;this.src='${imageFallbackFor(product)}'" alt="${product.name}"><span><strong>${product.name}</strong><br><small>${displayPrice(product)}</small></span><small>${titleFor(product.category)}</small></a>`).join("")
         : `<div class="suggestion-item">No results found</div>`;
       suggestions.classList.add("active");
     };
@@ -2070,6 +2110,7 @@ const SurgeStore = (() => {
       else if (page === "wishlist") renderWishlist(root);
       else if (page === "admin") renderAdmin(root);
       else if (page === "confirmation") renderConfirmation(root);
+      else if (page === "landing") renderLanding(root);
       else if (page === "services") {
         renderServices(root);
       } else if (page === "search") {

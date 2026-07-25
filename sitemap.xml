@@ -3,615 +3,660 @@
   <url>
     <loc>https://surgetechug.com/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>1.0</priority>
   </url>
   <url>
     <loc>https://surgetechug.com/Phones.html</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://surgetechug.com/Laptops.html</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://surgetechug.com/Macbooks.html</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/computers.html</loc>
+    <loc>https://surgetechug.com/accessories.html</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://surgetechug.com/computer-accessories.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://surgetechug.com/services.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://surgetechug.com/used-laptops-kampala</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://surgetechug.com/laptops-kampala</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://surgetechug.com/phones-kampala</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://surgetechug.com/macbooks-kampala</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://surgetechug.com/iphone-kampala</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://surgetechug.com/hp-laptops-uganda</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=iphone-14-pro-128gb</loc>
+    <loc>https://surgetechug.com/dell-laptops-uganda</loc>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://surgetechug.com/lenovo-laptops-uganda</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://surgetechug.com/computer-accessories-kampala</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://surgetechug.com/laptop-repair-kampala</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://surgetechug.com/phones/iphone-14-pro-128gb</loc>
+    <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=iphone-13-pro-max-256gb</loc>
+    <loc>https://surgetechug.com/phones/iphone-13-pro-max-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=iphone-13-128gb</loc>
+    <loc>https://surgetechug.com/phones/iphone-13-128gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=iphone-12-pro-128gb</loc>
+    <loc>https://surgetechug.com/phones/iphone-12-pro-128gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=iphone-12-64gb</loc>
+    <loc>https://surgetechug.com/phones/iphone-12-64gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=iphone-11-pro-max-256gb</loc>
+    <loc>https://surgetechug.com/phones/iphone-11-pro-max-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=iphone-11-64gb</loc>
+    <loc>https://surgetechug.com/phones/iphone-11-64gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=iphone-xs-max-256gb</loc>
+    <loc>https://surgetechug.com/phones/iphone-xs-max-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=iphone-xr-64gb</loc>
+    <loc>https://surgetechug.com/phones/iphone-xr-64gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=iphone-x-64gb</loc>
+    <loc>https://surgetechug.com/phones/iphone-x-64gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=macbook-pro-2018-core-i5-8gb-256gb</loc>
+    <loc>https://surgetechug.com/macbooks/macbook-pro-2018-core-i5-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=macbook-air-13-2017-core-i7-8gb-256gb</loc>
+    <loc>https://surgetechug.com/macbooks/macbook-air-13-2017-core-i7-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=macbook-air-13-2017-core-i5-8gb-128gb</loc>
+    <loc>https://surgetechug.com/macbooks/macbook-air-13-2017-core-i5-8gb-128gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=macbook-air-13-2015-core-i5-8gb-256gb</loc>
+    <loc>https://surgetechug.com/macbooks/macbook-air-13-2015-core-i5-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=macbook-air-13-2014-core-i5-4gb-256gb</loc>
+    <loc>https://surgetechug.com/macbooks/macbook-air-13-2014-core-i5-4gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=macbook-air-13-2013-core-i5-4gb-128gb</loc>
+    <loc>https://surgetechug.com/macbooks/macbook-air-13-2013-core-i5-4gb-128gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=iphone-15-pro-128gb</loc>
+    <loc>https://surgetechug.com/phones/iphone-15-pro-128gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=samsung-galaxy-s20-fe</loc>
+    <loc>https://surgetechug.com/phones/samsung-galaxy-s20-fe</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=samsung-galaxy-s21</loc>
+    <loc>https://surgetechug.com/phones/samsung-galaxy-s21</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=samsung-galaxy-s22-ultra</loc>
+    <loc>https://surgetechug.com/phones/samsung-galaxy-s22-ultra</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=samsung-galaxy-s24-ultra</loc>
+    <loc>https://surgetechug.com/phones/samsung-galaxy-s24-ultra</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=samsung-galaxy-a15</loc>
+    <loc>https://surgetechug.com/phones/samsung-galaxy-a15</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=samsung-galaxy-a25-5g</loc>
+    <loc>https://surgetechug.com/phones/samsung-galaxy-a25-5g</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=tecno-spark-20-pro</loc>
+    <loc>https://surgetechug.com/phones/tecno-spark-20-pro</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=tecno-camon-20-pro</loc>
+    <loc>https://surgetechug.com/phones/tecno-camon-20-pro</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=tecno-phantom-v-flip</loc>
+    <loc>https://surgetechug.com/phones/tecno-phantom-v-flip</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=infinix-hot-40-pro</loc>
+    <loc>https://surgetechug.com/phones/infinix-hot-40-pro</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=infinix-note-30</loc>
+    <loc>https://surgetechug.com/phones/infinix-note-30</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=redmi-note-13</loc>
+    <loc>https://surgetechug.com/phones/redmi-note-13</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=redmi-12c</loc>
+    <loc>https://surgetechug.com/phones/redmi-12c</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=google-pixel-8</loc>
+    <loc>https://surgetechug.com/phones/google-pixel-8</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=macbook-air-retina-2019-core-i5-8gb-256gb</loc>
+    <loc>https://surgetechug.com/macbooks/macbook-air-retina-2019-core-i5-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=macbook-air-2020-intel-core-i3-8gb-256gb</loc>
+    <loc>https://surgetechug.com/macbooks/macbook-air-2020-intel-core-i3-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=macbook-air-m1-2020-8gb-256gb</loc>
+    <loc>https://surgetechug.com/macbooks/macbook-air-m1-2020-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=macbook-air-m1-2020-8gb-512gb</loc>
+    <loc>https://surgetechug.com/macbooks/macbook-air-m1-2020-8gb-512gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=macbook-pro-retina-13-2013-core-i5-8gb-256gb</loc>
+    <loc>https://surgetechug.com/macbooks/macbook-pro-retina-13-2013-core-i5-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=macbook-pro-retina-13-2015-core-i5-8gb-256gb</loc>
+    <loc>https://surgetechug.com/macbooks/macbook-pro-retina-13-2015-core-i5-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=macbook-pro-13-2017-core-i5-8gb-256gb</loc>
+    <loc>https://surgetechug.com/macbooks/macbook-pro-13-2017-core-i5-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=macbook-pro-13-2018-touch-bar-core-i5-8gb-256gb</loc>
+    <loc>https://surgetechug.com/macbooks/macbook-pro-13-2018-touch-bar-core-i5-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=macbook-pro-15-2018-core-i7-16gb-512gb</loc>
+    <loc>https://surgetechug.com/macbooks/macbook-pro-15-2018-core-i7-16gb-512gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=macbook-pro-13-2020-intel-core-i5-16gb-512gb</loc>
+    <loc>https://surgetechug.com/macbooks/macbook-pro-13-2020-intel-core-i5-16gb-512gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=macbook-pro-m1-2020-8gb-256gb</loc>
+    <loc>https://surgetechug.com/macbooks/macbook-pro-m1-2020-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=macbook-pro-m1-2020-16gb-512gb</loc>
+    <loc>https://surgetechug.com/macbooks/macbook-pro-m1-2020-16gb-512gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=hp-elitebook-840-g3-core-i5-8gb-256gb</loc>
+    <loc>https://surgetechug.com/laptops/hp-elitebook-840-g3-core-i5-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=hp-elitebook-840-g4-core-i5-8gb-256gb</loc>
+    <loc>https://surgetechug.com/laptops/hp-elitebook-840-g4-core-i5-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=hp-elitebook-840-g5-core-i5-8gb-256gb</loc>
+    <loc>https://surgetechug.com/laptops/hp-elitebook-840-g5-core-i5-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=hp-elitebook-840-g6-core-i5-8gb-256gb</loc>
+    <loc>https://surgetechug.com/laptops/hp-elitebook-840-g6-core-i5-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=hp-elitebook-840-g7-core-i5-16gb-512gb</loc>
+    <loc>https://surgetechug.com/laptops/hp-elitebook-840-g7-core-i5-16gb-512gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=hp-probook-430-g6-core-i5-8gb-256gb</loc>
+    <loc>https://surgetechug.com/laptops/hp-probook-430-g6-core-i5-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=hp-probook-450-g7-core-i5-8gb-512gb</loc>
+    <loc>https://surgetechug.com/laptops/hp-probook-450-g7-core-i5-8gb-512gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=hp-spectre-x360-core-i7-16gb-512gb</loc>
+    <loc>https://surgetechug.com/laptops/hp-spectre-x360-core-i7-16gb-512gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=hp-pavilion-15-core-i5-8gb-512gb</loc>
+    <loc>https://surgetechug.com/laptops/hp-pavilion-15-core-i5-8gb-512gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=hp-zbook-15-g5-core-i7-16gb-512gb</loc>
+    <loc>https://surgetechug.com/laptops/hp-zbook-15-g5-core-i7-16gb-512gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=dell-latitude-5480-core-i5-8gb-256gb</loc>
+    <loc>https://surgetechug.com/laptops/dell-latitude-5480-core-i5-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=dell-latitude-5490-core-i5-8gb-256gb</loc>
+    <loc>https://surgetechug.com/laptops/dell-latitude-5490-core-i5-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=dell-latitude-7480-core-i5-8gb-256gb</loc>
+    <loc>https://surgetechug.com/laptops/dell-latitude-7480-core-i5-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=dell-latitude-7490-core-i5-8gb-256gb</loc>
+    <loc>https://surgetechug.com/laptops/dell-latitude-7490-core-i5-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=dell-latitude-5400-core-i5-8gb-256gb</loc>
+    <loc>https://surgetechug.com/laptops/dell-latitude-5400-core-i5-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=dell-latitude-5410-core-i5-16gb-512gb</loc>
+    <loc>https://surgetechug.com/laptops/dell-latitude-5410-core-i5-16gb-512gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=dell-xps-13-core-i7-16gb-512gb</loc>
+    <loc>https://surgetechug.com/laptops/dell-xps-13-core-i7-16gb-512gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=dell-inspiron-15-core-i5-8gb-512gb</loc>
+    <loc>https://surgetechug.com/laptops/dell-inspiron-15-core-i5-8gb-512gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=lenovo-thinkpad-t470-core-i5-8gb-256gb</loc>
+    <loc>https://surgetechug.com/laptops/lenovo-thinkpad-t470-core-i5-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=lenovo-thinkpad-t480-core-i5-8gb-256gb</loc>
+    <loc>https://surgetechug.com/laptops/lenovo-thinkpad-t480-core-i5-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=lenovo-thinkpad-t490-core-i5-16gb-512gb</loc>
+    <loc>https://surgetechug.com/laptops/lenovo-thinkpad-t490-core-i5-16gb-512gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=lenovo-thinkpad-x1-carbon-g6-core-i7-16gb-512gb</loc>
+    <loc>https://surgetechug.com/laptops/lenovo-thinkpad-x1-carbon-g6-core-i7-16gb-512gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=lenovo-thinkpad-x280-core-i5-8gb-256gb</loc>
+    <loc>https://surgetechug.com/laptops/lenovo-thinkpad-x280-core-i5-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=lenovo-yoga-370-touch-core-i5-8gb-256gb</loc>
+    <loc>https://surgetechug.com/laptops/lenovo-yoga-370-touch-core-i5-8gb-256gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=lenovo-ideapad-3-core-i5-8gb-512gb</loc>
+    <loc>https://surgetechug.com/laptops/lenovo-ideapad-3-core-i5-8gb-512gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=lenovo-yoga-c740-core-i7-16gb-512gb</loc>
+    <loc>https://surgetechug.com/laptops/lenovo-yoga-c740-core-i7-16gb-512gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=asus-vivobook-15-core-i5-8gb-512gb</loc>
+    <loc>https://surgetechug.com/laptops/asus-vivobook-15-core-i5-8gb-512gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=silicone-phone-cover</loc>
+    <loc>https://surgetechug.com/accessories/silicone-phone-cover</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=tempered-glass-screen-protector</loc>
+    <loc>https://surgetechug.com/accessories/tempered-glass-screen-protector</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=type-c-fast-charger</loc>
+    <loc>https://surgetechug.com/accessories/type-c-fast-charger</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=iphone-lightning-charger</loc>
+    <loc>https://surgetechug.com/accessories/iphone-lightning-charger</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=wired-earphones</loc>
+    <loc>https://surgetechug.com/accessories/wired-earphones</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=airpods-2</loc>
+    <loc>https://surgetechug.com/accessories/airpods-2</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=airpods-pro</loc>
+    <loc>https://surgetechug.com/accessories/airpods-pro</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=powerbank-10000mah</loc>
+    <loc>https://surgetechug.com/accessories/powerbank-10000mah</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=powerbank-20000mah</loc>
+    <loc>https://surgetechug.com/accessories/powerbank-20000mah</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=bluetooth-speaker</loc>
+    <loc>https://surgetechug.com/accessories/bluetooth-speaker</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=adjustable-tripod-stand</loc>
+    <loc>https://surgetechug.com/accessories/adjustable-tripod-stand</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=led-ring-light</loc>
+    <loc>https://surgetechug.com/accessories/led-ring-light</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=memory-card-64gb</loc>
+    <loc>https://surgetechug.com/accessories/memory-card-64gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=hp-laptop-charger</loc>
+    <loc>https://surgetechug.com/accessories/hp-laptop-charger</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=dell-laptop-charger</loc>
+    <loc>https://surgetechug.com/accessories/dell-laptop-charger</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=lenovo-laptop-charger</loc>
+    <loc>https://surgetechug.com/accessories/lenovo-laptop-charger</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=wireless-mouse</loc>
+    <loc>https://surgetechug.com/accessories/wireless-mouse</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=bluetooth-keyboard</loc>
+    <loc>https://surgetechug.com/accessories/bluetooth-keyboard</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=laptop-bag-15-6-inch</loc>
+    <loc>https://surgetechug.com/accessories/laptop-bag-15-6-inch</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=adjustable-laptop-stand</loc>
+    <loc>https://surgetechug.com/accessories/adjustable-laptop-stand</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=usb-c-4-port-hub</loc>
+    <loc>https://surgetechug.com/accessories/usb-c-4-port-hub</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=hdmi-cable-2m</loc>
+    <loc>https://surgetechug.com/accessories/hdmi-cable-2m</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=external-hard-drive-1tb</loc>
+    <loc>https://surgetechug.com/accessories/external-hard-drive-1tb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=kingston-ssd-512gb</loc>
+    <loc>https://surgetechug.com/accessories/kingston-ssd-512gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=sandisk-flash-disk-64gb</loc>
+    <loc>https://surgetechug.com/accessories/sandisk-flash-disk-64gb</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=laptop-cooling-pad</loc>
+    <loc>https://surgetechug.com/accessories/laptop-cooling-pad</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=logo-design</loc>
+    <loc>https://surgetechug.com/services/logo-design</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=poster-design</loc>
+    <loc>https://surgetechug.com/services/poster-design</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=business-cards</loc>
+    <loc>https://surgetechug.com/services/business-cards</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=flyers</loc>
+    <loc>https://surgetechug.com/services/flyers</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=branding-package</loc>
+    <loc>https://surgetechug.com/services/branding-package</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=motion-graphics</loc>
+    <loc>https://surgetechug.com/services/motion-graphics</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=3d-design</loc>
+    <loc>https://surgetechug.com/services/3d-design</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=social-media-graphics</loc>
+    <loc>https://surgetechug.com/services/social-media-graphics</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=magazine-catalogue-design</loc>
+    <loc>https://surgetechug.com/services/magazine-catalogue-design</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=website-design</loc>
+    <loc>https://surgetechug.com/services/website-design</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=laptop-repair</loc>
+    <loc>https://surgetechug.com/services/laptop-repair</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=phone-repair</loc>
+    <loc>https://surgetechug.com/services/phone-repair</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=software-installation</loc>
+    <loc>https://surgetechug.com/services/software-installation</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=windows-installation</loc>
+    <loc>https://surgetechug.com/services/windows-installation</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=macos-installation</loc>
+    <loc>https://surgetechug.com/services/macos-installation</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=data-recovery</loc>
+    <loc>https://surgetechug.com/services/data-recovery</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=keyboard-replacement</loc>
+    <loc>https://surgetechug.com/services/keyboard-replacement</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=screen-replacement</loc>
+    <loc>https://surgetechug.com/services/screen-replacement</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=battery-replacement</loc>
+    <loc>https://surgetechug.com/services/battery-replacement</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://surgetechug.com/product.html?id=general-diagnosis</loc>
+    <loc>https://surgetechug.com/services/general-diagnosis</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
