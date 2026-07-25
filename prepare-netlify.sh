@@ -8,4 +8,6 @@ cp ecommerce.css ecommerce.js products-data.js supabase-config.js dist/
 cp -R Images dist/Images
 cp robots.txt dist/
 cp sitemap.xml dist/
+cp favicon.ico favicon-16x16.png favicon-32x32.png apple-touch-icon.png dist/
+cp android-chrome-192x192.png android-chrome-512x512.png site.webmanifest dist/
 find dist -name '.DS_Store' -delete
