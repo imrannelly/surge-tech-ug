@@ -98,20 +98,20 @@ const SurgeStore = (() => {
   const supabaseReady = () => Boolean(SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey);
   const currentPageName = () => (location.pathname.split("/").pop() || "index.html").toLowerCase();
   const pageHrefForCategory = {
-    all: "index.html",
-    home: "index.html",
-    phones: "Phones.html",
-    laptops: "Laptops.html",
-    macbooks: "Macbooks.html",
-    accessories: "accessories.html",
-    services: "services.html",
-    cart: "cart.html",
-    wishlist: "wishlist.html",
-    checkout: "checkout.html",
+    all: "/index.html",
+    home: "/index.html",
+    phones: "/Phones.html",
+    laptops: "/Laptops.html",
+    macbooks: "/Macbooks.html",
+    accessories: "/accessories.html",
+    services: "/services.html",
+    cart: "/cart.html",
+    wishlist: "/wishlist.html",
+    checkout: "/checkout.html",
   };
-  const isActiveHref = (href) => currentPageName() === href.toLowerCase();
+  const isActiveHref = (href) => currentPageName() === String(href).split("/").pop().toLowerCase();
   const navClass = (href) => (isActiveHref(href) ? ' class="active"' : "");
-  const selectCurrentCategory = () => pageHrefForCategory[document.querySelector("[data-page]")?.dataset.page || "home"] || "index.html";
+  const selectCurrentCategory = () => pageHrefForCategory[document.querySelector("[data-page]")?.dataset.page || "home"] || "/index.html";
   const loadSupabaseClient = async () => {
     if (!supabaseReady()) return null;
     if (supabaseClientPromise) return supabaseClientPromise;
@@ -170,6 +170,10 @@ const SurgeStore = (() => {
     const value = String(src || "").trim();
     return value && !/^(javascript:|#)/i.test(value);
   };
+  const siteAssetPath = (src) => {
+    const value = String(src || "").trim();
+    return /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(value) ? value : `/${value.replace(/^\.?\//, "")}`;
+  };
   const isDataImageSrc = (src) => /^data:image\//i.test(String(src || "").trim());
   const clearHeavyProductStorage = () => {
     try {
@@ -181,11 +185,11 @@ const SurgeStore = (() => {
   };
   const imageFor = (product) => {
     const first = Array.isArray(product?.images) ? product.images.find(validImageSrc) : "";
-    return first || fallbackImages[product?.category] || fallbackImages.default;
+    return first ? siteAssetPath(first) : fallbackImages[product?.category] || fallbackImages.default;
   };
   const imagesFor = (product) => {
     const images = Array.isArray(product?.images) ? product.images.filter(validImageSrc) : [];
-    return images.length ? images : [fallbackImages[product?.category] || fallbackImages.default];
+    return images.length ? images.map(siteAssetPath) : [fallbackImages[product?.category] || fallbackImages.default];
   };
   const imageFallbackFor = (product) => fallbackImages[product?.category] || fallbackImages.default;
   const brandLabel = (brand) => {
@@ -868,46 +872,46 @@ const SurgeStore = (() => {
       <header class="site-header">
         <div class="st-container header-main">
           <button class="hamburger" data-mobile-menu-button aria-label="Open menu">☰</button>
-          <a class="brand" href="index.html"><img class="brand-logo" decoding="async" fetchpriority="high" width="2100" height="1500" src="Images/Surgetech%20logo.png" alt="Surge Tech UG logo"><span class="brand-name">Surge Tech<small>Premium tech store</small></span></a>
+          <a class="brand" href="/index.html"><img class="brand-logo" decoding="async" fetchpriority="high" width="2100" height="1500" src="/Images/Surgetech%20logo.png" alt="Surge Tech UG logo"><span class="brand-name">Surge Tech<small>Premium tech store</small></span></a>
           <select class="category-select" data-category-jump aria-label="Category">
-            <option value="index.html">All Categories</option>
-            <option value="Phones.html">Phones</option>
-            <option value="Laptops.html">Laptops</option>
-            <option value="Macbooks.html">MacBooks</option>
-            <option value="accessories.html">Accessories</option>
-            <option value="services.html">Services</option>
+            <option value="/index.html">All Categories</option>
+            <option value="/Phones.html">Phones</option>
+            <option value="/Laptops.html">Laptops</option>
+            <option value="/Macbooks.html">MacBooks</option>
+            <option value="/accessories.html">Accessories</option>
+            <option value="/services.html">Services</option>
           </select>
           <form class="search-wrap" data-search-form>
             <input data-search-input placeholder="Search phones, laptops, accessories..." aria-label="Search products">
             <button type="submit">Search</button>
             <div class="search-suggestions" data-suggestions></div>
           </form>
-          <a class="header-action wishlist-action" href="wishlist.html">Wishlist <span class="badge-count" data-wish-count>0</span></a>
+          <a class="header-action wishlist-action" href="/wishlist.html">Wishlist <span class="badge-count" data-wish-count>0</span></a>
           <button class="header-action" data-open-cart>Cart <span class="badge-count" data-cart-count>0</span></button>
-          <a class="header-action account-action" href="checkout.html">Account</a>
+          <a class="header-action account-action" href="/checkout.html">Account</a>
         </div>
         <nav class="nav-row">
           <div class="st-container">
-            <a href="index.html"${navClass("index.html")}>Home</a>
-            <a href="Phones.html"${navClass("Phones.html")}>Phones</a>
-            <a href="Laptops.html"${navClass("Laptops.html")}>Laptops</a>
-            <a href="Macbooks.html"${navClass("Macbooks.html")}>MacBooks</a>
-            <a href="accessories.html"${navClass("accessories.html")}>Accessories</a>
-            <a href="services.html"${navClass("services.html")}>Services</a>
-            <a href="checkout.html"${navClass("checkout.html")}>Checkout</a>
+            <a href="/index.html"${navClass("/index.html")}>Home</a>
+            <a href="/Phones.html"${navClass("/Phones.html")}>Phones</a>
+            <a href="/Laptops.html"${navClass("/Laptops.html")}>Laptops</a>
+            <a href="/Macbooks.html"${navClass("/Macbooks.html")}>MacBooks</a>
+            <a href="/accessories.html"${navClass("/accessories.html")}>Accessories</a>
+            <a href="/services.html"${navClass("/services.html")}>Services</a>
+            <a href="/checkout.html"${navClass("/checkout.html")}>Checkout</a>
           </div>
         </nav>
         <nav class="mobile-menu" data-mobile-menu>
           <button class="mobile-menu-close" type="button" data-close-mobile-menu>Close</button>
-          <a href="index.html"${navClass("index.html")}>Home</a>
-          <a href="Phones.html"${navClass("Phones.html")}>Phones</a>
-          <a href="Laptops.html"${navClass("Laptops.html")}>Laptops</a>
-          <a href="Macbooks.html"${navClass("Macbooks.html")}>MacBooks</a>
-          <a href="accessories.html"${navClass("accessories.html")}>Accessories</a>
-          <a href="services.html"${navClass("services.html")}>Services</a>
-          <a href="cart.html"${navClass("cart.html")}>Cart</a>
-          <a href="wishlist.html"${navClass("wishlist.html")}>Wishlist</a>
-          <a href="checkout.html"${navClass("checkout.html")}>Checkout</a>
+          <a href="/index.html"${navClass("/index.html")}>Home</a>
+          <a href="/Phones.html"${navClass("/Phones.html")}>Phones</a>
+          <a href="/Laptops.html"${navClass("/Laptops.html")}>Laptops</a>
+          <a href="/Macbooks.html"${navClass("/Macbooks.html")}>MacBooks</a>
+          <a href="/accessories.html"${navClass("/accessories.html")}>Accessories</a>
+          <a href="/services.html"${navClass("/services.html")}>Services</a>
+          <a href="/cart.html"${navClass("/cart.html")}>Cart</a>
+          <a href="/wishlist.html"${navClass("/wishlist.html")}>Wishlist</a>
+          <a href="/checkout.html"${navClass("/checkout.html")}>Checkout</a>
         </nav>
       </header>
       <div class="overlay" data-overlay></div>
@@ -916,7 +920,7 @@ const SurgeStore = (() => {
         <div class="cart-items" data-cart-items></div>
         <div class="cart-foot">
           <div class="cart-total"><span>Total</span><span data-cart-total>UGX 0</span></div>
-          <a class="btn-primary" style="width:100%" href="checkout.html">Checkout</a>
+          <a class="btn-primary" style="width:100%" href="/checkout.html">Checkout</a>
         </div>
       </aside>
     `,
@@ -943,8 +947,8 @@ const SurgeStore = (() => {
             <p>Trusted gadgets, accessories, repairs, design, and digital services in ${settings.location || DEFAULT_SETTINGS.location}.</p>
             <form class="newsletter"><input placeholder="Email for offers" aria-label="Newsletter email"><button class="btn-secondary">Join</button></form>
           </div>
-          <div><h4>Categories</h4><a href="Phones.html">Phones</a><a href="Laptops.html">Laptops</a><a href="accessories.html">Accessories</a><a href="services.html">Services</a></div>
-          <div><h4>Support</h4><a href="cart.html">Cart</a><a href="checkout.html">Checkout</a><a href="tel:${phoneHref}">Call ${phone}</a><a href="${whatsAppLink()}" target="_blank" rel="noopener">WhatsApp</a></div>
+          <div><h4>Categories</h4><a href="/Phones.html">Phones</a><a href="/Laptops.html">Laptops</a><a href="/accessories.html">Accessories</a><a href="/services.html">Services</a></div>
+          <div><h4>Support</h4><a href="/cart.html">Cart</a><a href="/checkout.html">Checkout</a><a href="tel:${phoneHref}">Call ${phone}</a><a href="${whatsAppLink()}" target="_blank" rel="noopener">WhatsApp</a></div>
           <div><h4>Social</h4><a href="${settings.facebook}" target="_blank" rel="noopener">Facebook</a><a href="${settings.instagram}" target="_blank" rel="noopener">Instagram</a><a href="${settings.tiktok}" target="_blank" rel="noopener">TikTok</a><a href="${settings.x}" target="_blank" rel="noopener">X</a><a href="${settings.youtube}" target="_blank" rel="noopener">YouTube</a></div>
         </div>
         <div class="st-container" style="padding:0 0 18px;color:#c9c0dd">© 2026 ${settings.businessName || DEFAULT_SETTINGS.businessName}. All rights reserved.</div>
@@ -1023,18 +1027,18 @@ const SurgeStore = (() => {
       .sort((a, b) => discountFor(b) - discountFor(a) || (b.reviews || 0) - (a.reviews || 0))
       .slice(0, 10);
     const slideData = [
-      ["Flash Sales", "Save up to 50% on selected gadgets", "Shop Deals", "accessories", "accessories.html"],
-      ["New Arrivals", "Fresh phones, laptops and accessories in stock", "Explore Now", "phones", "Phones.html"],
-      ["Weekly Discounts", "Better prices on trusted tech every week", "View Offers", "laptops", "Laptops.html"],
-      ["MacBook Deals", "Premium Apple laptops for work and school", "Shop MacBooks", "macbooks", "Macbooks.html"],
-      ["iPhone Deals", "Clean iPhones with warranty and support", "Shop iPhones", "phones", "Phones.html"],
-      ["Accessories Offers", "Chargers, stands, audio and essentials", "Shop Accessories", "accessories", "accessories.html"],
+      ["Flash Sales", "Save up to 50% on selected gadgets", "Shop Deals", "accessories", "/accessories.html"],
+      ["New Arrivals", "Fresh phones, laptops and accessories in stock", "Explore Now", "phones", "/Phones.html"],
+      ["Weekly Discounts", "Better prices on trusted tech every week", "View Offers", "laptops", "/Laptops.html"],
+      ["MacBook Deals", "Premium Apple laptops for work and school", "Shop MacBooks", "macbooks", "/Macbooks.html"],
+      ["iPhone Deals", "Clean iPhones with warranty and support", "Shop iPhones", "phones", "/Phones.html"],
+      ["Accessories Offers", "Chargers, stands, audio and essentials", "Shop Accessories", "accessories", "/accessories.html"],
     ];
     root.innerHTML = `
       <div class="hero-shell">
         <aside class="side-cats">
-          <a href="Phones.html">Phones and tablets</a><a href="Laptops.html">Laptops</a><a href="Macbooks.html">MacBooks</a>
-          <a href="accessories.html">Accessories</a><a href="services.html">Repairs and services</a>
+          <a href="/Phones.html">Phones and tablets</a><a href="/Laptops.html">Laptops</a><a href="/Macbooks.html">MacBooks</a>
+          <a href="/accessories.html">Accessories</a><a href="/services.html">Repairs and services</a>
         </aside>
         <section class="hero-slider">
           ${slideData
@@ -1050,10 +1054,10 @@ const SurgeStore = (() => {
         <aside class="promo-card"><span class="eyebrow">Today only</span><h3>Order by WhatsApp or cart</h3><p>Ask for availability, delivery and warranty before you buy.</p><a class="btn-whatsapp" href="${whatsAppLink()}" target="_blank" rel="noopener">Chat now</a></aside>
       </div>
       <div class="trust-strip"><div>Fast delivery</div><div>Warranty support</div><div>Secure payment</div><div>Tested gadgets</div></div>
-      ${homeCollectionShell("Flash Sales", "accessories.html", "flash")}
-      ${homeCollectionShell("Top Phones", "Phones.html", "phones")}
-      ${homeCollectionShell("Laptops and MacBooks", "Laptops.html", "computers")}
-      ${homeCollectionShell("Accessories", "accessories.html", "accessories")}
+      ${homeCollectionShell("Flash Sales", "/accessories.html", "flash")}
+      ${homeCollectionShell("Top Phones", "/Phones.html", "phones")}
+      ${homeCollectionShell("Laptops and MacBooks", "/Laptops.html", "computers")}
+      ${homeCollectionShell("Accessories", "/accessories.html", "accessories")}
       <section class="section stats"><div class="stat"><strong>500+</strong>Customers served</div><div class="stat"><strong>4.8</strong>Average rating</div><div class="stat"><strong>24h</strong>Support response</div><div class="stat"><strong>6</strong>Core services</div></section>
     `;
     hydrateHomeCollections(root, {
@@ -1157,8 +1161,8 @@ const SurgeStore = (() => {
     root.innerHTML = `
       <section class="page-hero"><span class="eyebrow">Surge Tech UG · Kampala, Uganda</span><h1>${landing.h1}</h1><p>${landing.intro}</p></section>
       <section class="section trust-card"><h2>Why buy from Surge Tech UG</h2><p>We help customers compare practical technology choices with clear specifications, responsive WhatsApp support and delivery guidance for Kampala and Uganda.</p><div class="trust-strip"><div>Tested products</div><div>Clear specifications</div><div>Kampala delivery support</div><div>Helpful after-sale guidance</div></div></section>
-      <section class="section"><div class="section-head"><div><h2>Popular products</h2><span>Relevant options currently available from Surge Tech UG</span></div><a href="${landing.h1.toLowerCase().includes("repair") ? "services.html" : "index.html"}">Browse all products</a></div><div class="product-grid">${matching.length ? matching.slice(0, 12).map(productCard).join("") : '<div class="empty-state"><h3>Availability changes regularly</h3><p>Contact Surge Tech UG on WhatsApp for the latest options and recommendations.</p></div>'}</div></section>
-      <section class="section"><div class="section-head"><h2>Featured brands</h2></div><p>${brands.length ? brands.map((brand) => `<a href="${landing.h1.toLowerCase().includes("repair") ? "services.html" : landing.h1.toLowerCase().includes("accessories") ? "accessories.html" : "Laptops.html"}">${brand}</a>`).join(" · ") : "Surge Tech UG services"}</p></section>
+      <section class="section"><div class="section-head"><div><h2>Popular products</h2><span>Relevant options currently available from Surge Tech UG</span></div><a href="${landing.h1.toLowerCase().includes("repair") ? "/services.html" : "/index.html"}">Browse all products</a></div><div class="product-grid">${matching.length ? matching.slice(0, 12).map(productCard).join("") : '<div class="empty-state"><h3>Availability changes regularly</h3><p>Contact Surge Tech UG on WhatsApp for the latest options and recommendations.</p></div>'}</div></section>
+      <section class="section"><div class="section-head"><h2>Featured brands</h2></div><p>${brands.length ? brands.map((brand) => `<a href="${landing.h1.toLowerCase().includes("repair") ? "/services.html" : landing.h1.toLowerCase().includes("accessories") ? "/accessories.html" : "/Laptops.html"}">${brand}</a>`).join(" · ") : "Surge Tech UG services"}</p></section>
       <section class="section trust-card"><h2>Buying guide</h2><p>${landing.guide}</p></section>
       <section class="section"><div class="section-head"><h2>Frequently asked questions</h2></div>${faqs.map((faq) => `<details><summary>${faq.q}</summary><p>${faq.a}</p></details>`).join("")}</section>
       <section class="section trust-card"><h2>Need help choosing?</h2><p>Tell us what you need, your budget and where you are located. Our team can help you compare available options.</p><a class="btn-whatsapp" href="${whatsAppLink()}" target="_blank" rel="noopener">Chat with Surge Tech UG</a></section>
@@ -1198,8 +1202,12 @@ const SurgeStore = (() => {
     const queryId = new URLSearchParams(location.search).get("id");
     const pathSegments = location.pathname.split("/").filter(Boolean);
     const id = queryId || (pathSegments.length >= 2 ? pathSegments[pathSegments.length - 1] : products[0]?.id);
-    const product = productById(id) || products.find((item) => item.slug === id) || products[0];
-    if (!product) return;
+    const product = productById(id) || products.find((item) => item.slug === id);
+    if (!product) {
+      document.title = "Product Not Found | Surge Tech UG";
+      root.innerHTML = `<section class="page-hero"><h1>Product not found</h1><p>This product may be unavailable, renamed, or no longer listed. Browse our current technology catalogue or ask us for help.</p><a class="btn-primary" href="/index.html">Browse products</a> <a class="btn-whatsapp" href="${whatsAppLink()}" target="_blank" rel="noopener">Ask on WhatsApp</a></section>`;
+      return;
+    }
     window.SurgeSEO?.updateProduct(product);
     const galleryImages = imagesFor(product);
     const fallback = imageFallbackFor(product);
@@ -1210,7 +1218,7 @@ const SurgeStore = (() => {
     save();
     const similar = products.filter((item) => item.category === product.category && item.id !== product.id).slice(0, 5);
     root.innerHTML = `
-      <nav class="section" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="${categoryHref(product.category)}">${titleFor(product.category)}</a> / ${product.name}</nav>
+      <nav class="section" aria-label="Breadcrumb"><a href="/index.html">Home</a> / <a href="${categoryHref(product.category)}">${titleFor(product.category)}</a> / ${product.name}</nav>
       <div class="detail-layout">
         <div><div class="gallery-main"><img data-main-img decoding="async" width="700" height="700" src="${galleryImages[0]}" onerror="this.onerror=null;this.src='${fallback}'" alt="${window.SurgeSEO?.productAlt(product) || product.name}"></div><div class="gallery-thumbs">${galleryImages.map((src, index) => `<button class="${index === 0 ? "active" : ""}" data-thumb="${src}"><img loading="lazy" decoding="async" width="80" height="80" src="${src}" onerror="this.onerror=null;this.src='${fallback}'" alt="${window.SurgeSEO?.productAlt(product, index) || `${product.name} thumbnail ${index + 1}`}"></button>`).join("")}</div>${galleryImages.length === 1 ? '<p class="gallery-note">More photos can be shared on WhatsApp before purchase.</p>' : ''}</div>
         <div class="detail-card">
@@ -1226,13 +1234,13 @@ const SurgeStore = (() => {
       </div>
       <div class="tabs"><div class="tab-buttons"><button class="active" data-tab="description">Description</button><button data-tab="specs">Specifications</button><button data-tab="delivery">Delivery</button><button data-tab="reviews">Reviews</button></div><div class="tab-panel" data-tab-panel><p>${product.description}</p></div></div>
       ${collection("Similar products", similar, categoryHref(product.category))}
-      ${collection("Recently viewed", state.recent.map(productById).filter((item) => item && item.active !== false).slice(0, 5), "index.html")}
+      ${collection("Recently viewed", state.recent.map(productById).filter((item) => item && item.active !== false).slice(0, 5), "/index.html")}
     `;
     bindProductPage(product);
   }
 
   function categoryHref(category) {
-    return { phones: "Phones.html", laptops: "Laptops.html", macbooks: "Macbooks.html", accessories: "accessories.html", services: "services.html" }[category] || "index.html";
+    return { phones: "/Phones.html", laptops: "/Laptops.html", macbooks: "/Macbooks.html", accessories: "/accessories.html", services: "/services.html" }[category] || "/index.html";
   }
 
   function bindProductPage(product) {
@@ -1262,7 +1270,7 @@ const SurgeStore = (() => {
     document.querySelector("[data-detail-add]")?.addEventListener("click", () => addToCart(product.id, qty));
     document.querySelector("[data-buy]")?.addEventListener("click", () => {
       addToCart(product.id, qty);
-      location.href = "checkout.html";
+      location.href = "/checkout.html";
     });
     document.querySelectorAll("[data-thumb]").forEach((button) =>
       button.addEventListener("click", () => {
@@ -1886,7 +1894,7 @@ const SurgeStore = (() => {
           <p class="checkout-help">We shall confirm payment after checking availability.</p>
           <button class="btn-primary" type="submit">Continue to WhatsApp Confirmation</button>
         </form>
-        <aside class="summary-card"><h2>Order Summary</h2>${items.length ? items.map(({ item, product }) => `<div class="summary-row"><span>${product.name} x ${item.qty}</span><strong>${money(parsePrice(product.price) * item.qty)}</strong></div>`).join("") : `<div class="empty-state"><h3>Your cart is empty</h3><p>Add products before checkout.</p><a class="btn-primary" href="index.html">Continue Shopping</a></div>`}<div class="summary-row"><span>Subtotal</span><strong>${money(subtotal)}</strong></div><div class="summary-row"><span>Delivery estimate</span><strong>${money(delivery)}</strong></div><div class="summary-row"><span>Grand total</span><strong>${money(subtotal + delivery)}</strong></div><p>${settings.deliveryNote}</p><p class="checkout-help">After submitting, send the full order on WhatsApp so Surge Tech can confirm availability and delivery.</p></aside>
+        <aside class="summary-card"><h2>Order Summary</h2>${items.length ? items.map(({ item, product }) => `<div class="summary-row"><span>${product.name} x ${item.qty}</span><strong>${money(parsePrice(product.price) * item.qty)}</strong></div>`).join("") : `<div class="empty-state"><h3>Your cart is empty</h3><p>Add products before checkout.</p><a class="btn-primary" href="/index.html">Continue Shopping</a></div>`}<div class="summary-row"><span>Subtotal</span><strong>${money(subtotal)}</strong></div><div class="summary-row"><span>Delivery estimate</span><strong>${money(delivery)}</strong></div><div class="summary-row"><span>Grand total</span><strong>${money(subtotal + delivery)}</strong></div><p>${settings.deliveryNote}</p><p class="checkout-help">After submitting, send the full order on WhatsApp so Surge Tech can confirm availability and delivery.</p></aside>
       </div>
     `;
     document.querySelector("[data-checkout]")?.addEventListener("submit", async (event) => {
@@ -1935,20 +1943,20 @@ const SurgeStore = (() => {
       }
       state.cart = [];
       save();
-      location.href = `confirmation.html?order=${order.orderNumber}`;
+      location.href = `/confirmation.html?order=${order.orderNumber}`;
     });
   }
 
   function renderCartPage(root) {
     const delivery = cartTotal() > 0 ? 10000 : 0;
-    root.innerHTML = `<section class="page-hero"><h1>Your Cart</h1><p>Review products, update quantities, and proceed to checkout.</p></section><div class="checkout-grid"><div class="summary-card"><div data-page-cart></div></div><aside class="summary-card"><h2>Summary</h2><div class="summary-row"><span>Total items</span><strong>${cartCount()}</strong></div><div class="summary-row"><span>Subtotal</span><strong>${money(cartTotal())}</strong></div><div class="summary-row"><span>Delivery</span><strong>${money(delivery)}</strong></div><div class="summary-row"><span>Grand total</span><strong>${money(cartTotal() + delivery)}</strong></div><a class="btn-primary" style="width:100%;margin-top:12px" href="checkout.html">Proceed to Checkout</a></aside></div>`;
+    root.innerHTML = `<section class="page-hero"><h1>Your Cart</h1><p>Review products, update quantities, and proceed to checkout.</p></section><div class="checkout-grid"><div class="summary-card"><div data-page-cart></div></div><aside class="summary-card"><h2>Summary</h2><div class="summary-row"><span>Total items</span><strong>${cartCount()}</strong></div><div class="summary-row"><span>Subtotal</span><strong>${money(cartTotal())}</strong></div><div class="summary-row"><span>Delivery</span><strong>${money(delivery)}</strong></div><div class="summary-row"><span>Grand total</span><strong>${money(cartTotal() + delivery)}</strong></div><a class="btn-primary" style="width:100%;margin-top:12px" href="/checkout.html">Proceed to Checkout</a></aside></div>`;
     const list = document.querySelector("[data-page-cart]");
     const lines = state.cart.map((item) => ({ item, product: productById(item.id) })).filter((line) => line.product);
     list.innerHTML = lines.length
       ? lines
           .map(({ item, product }) => `<div class="cart-line"><img loading="lazy" decoding="async" width="72" height="72" src="${imageFor(product)}" onerror="this.onerror=null;this.src='${imageFallbackFor(product)}'" alt="${product.name}"><div><h4>${product.name}</h4><strong>${money(parsePrice(product.price) * item.qty)}</strong><div class="cart-qty"><button data-dec="${product.id}">-</button><span>${item.qty}</span><button data-inc="${product.id}">+</button></div></div><button class="btn-danger" data-remove="${product.id}">Remove</button></div>`)
           .join("")
-      : `<div class="empty-state"><h3>Your cart is empty</h3><a class="btn-primary" href="index.html">Continue Shopping</a></div>`;
+      : `<div class="empty-state"><h3>Your cart is empty</h3><a class="btn-primary" href="/index.html">Continue Shopping</a></div>`;
   }
 
   function renderWishlist(root) {
@@ -2039,7 +2047,7 @@ const SurgeStore = (() => {
       if (!query) {
         const recentSearches = loadRecentSearches();
         suggestions.innerHTML = recentSearches.length
-          ? `<div class="suggestion-title">Recent searches</div>${recentSearches.map((item) => `<a class="suggestion-item recent-search" href="search.html?q=${encodeURIComponent(item)}"><span><strong>${item}</strong><br><small>Search again</small></span><small>Recent</small></a>`).join("")}`
+          ? `<div class="suggestion-title">Recent searches</div>${recentSearches.map((item) => `<a class="suggestion-item recent-search" href="/search.html?q=${encodeURIComponent(item)}"><span><strong>${item}</strong><br><small>Search again</small></span><small>Recent</small></a>`).join("")}`
           : `<div class="suggestion-item">Start typing to search products</div>`;
         suggestions.classList.add("active");
         return;
@@ -2058,7 +2066,7 @@ const SurgeStore = (() => {
       event.preventDefault();
       const query = input.value.trim();
       saveRecentSearch(query);
-      location.href = `search.html?q=${encodeURIComponent(query)}`;
+      location.href = `/search.html?q=${encodeURIComponent(query)}`;
     });
     input?.addEventListener("input", debounce(renderSearchSuggestions));
     input?.addEventListener("focus", renderSearchSuggestions);
