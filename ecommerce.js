@@ -423,15 +423,15 @@ const SurgeStore = (() => {
       ...(Array.isArray(product.legacyIds) ? product.legacyIds : []),
     ].some(match)) || null;
   }
-  const dedupeProducts = (products) => {
+  const dedupeProducts = (products, { includeDrafts = false } = {}) => {
     const seen = new Set();
     return normalizeProducts(products).filter((product) => {
       const key = product.dbId || product.localId || product.slug || product.id;
       if (key && seen.has(key)) return false;
       if (key) seen.add(key);
-      // Drafts are browser-only. Never surface old "New Product" placeholders from
-      // a prior session or an accidental database save as catalogue products.
-      return !isPlaceholderProduct(product);
+      // Drafts are browser-only. Keep the one being edited in the current admin
+      // session, but never surface stale placeholders after a catalogue reload.
+      return includeDrafts || !isPlaceholderProduct(product);
     });
   };
   const productsForPage = (category, products = storefrontProducts()) => {
@@ -673,7 +673,7 @@ const SurgeStore = (() => {
   }
 
   function saveAdminProducts(products) {
-    state.products = dedupeProducts(products);
+    state.products = dedupeProducts(products, { includeDrafts: true });
     state.products.forEach(buildProductSearchIndex);
     window.SURGE_ACTIVE_PRODUCTS = state.products;
     clearHeavyProductStorage();
@@ -1604,7 +1604,7 @@ const SurgeStore = (() => {
     // Existing records retain their canonical/local identifier when edited. This
     // keeps bookmarks, carts, wishlists and Supabase upserts stable even if an
     // admin changes the display name or types a different value in the ID field.
-    const hasPersistedIdentity = Boolean(previous.dbId || previous.localId || previous.id);
+    const hasPersistedIdentity = !isPlaceholderProduct(previous) && Boolean(previous.dbId || previous.localId || previous.id);
     const nextId = hasPersistedIdentity ? canonicalProductId(previous) : requestedId;
     const localId = hasPersistedIdentity ? String(previous.localId || previous.id || nextId).trim() : requestedId;
     const dbId = String(data.get("dbId") || previous.dbId || "").trim();
