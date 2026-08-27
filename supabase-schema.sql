@@ -48,6 +48,10 @@ create table if not exists orders (
   created_at timestamp default now()
 );
 
+-- Safe for existing projects: add the admin's Top rated flag without
+-- recreating product data.
+alter table products add column if not exists top_rated boolean default false;
+
 create table if not exists service_inquiries (
   id uuid primary key default gen_random_uuid(),
   service text,
@@ -136,6 +140,7 @@ select
   p.tags,
   p.featured,
   p.top_selling,
+  p.top_rated,
   p.service_group,
   p.active,
   p.whatsapp_template,

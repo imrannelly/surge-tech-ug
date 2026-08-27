@@ -66,6 +66,7 @@ const SurgeStore = (() => {
       min: "",
       max: "",
       available: false,
+      flashDeals: false,
     },
   };
   let supabaseClientPromise = null;
@@ -76,7 +77,14 @@ const SurgeStore = (() => {
 
   const parsePrice = (value) => Number(String(value || "").replace(/[^0-9]/g, "")) || 0;
   const money = (value) => `UGX ${Number(value || 0).toLocaleString("en-US")}`;
-  const productById = (id) => state.products.find((product) => product.id === id);
+  const decodeProductIdentifier = (value) => {
+    let decoded = String(value || "").trim();
+    try { decoded = decodeURIComponent(decoded.replace(/\+/g, " ")); } catch (error) { console.warn("Could not decode product identifier.", { value, error }); }
+    return decoded.trim();
+  };
+  const comparableProductIdentifier = (value) => decodeProductIdentifier(value).toLowerCase().replace(/[\s_]+/g, "-").replace(/[^a-z0-9-]/g, "");
+  const canonicalProductId = (product) => String(product?.slug || product?.localId || product?.local_id || product?.id || "").trim();
+  const productById = (id) => resolveProduct(id);
   const productHref = (product) => window.SurgeSEO?.productPath(product) || `/${({ phones: "phones", laptops: "laptops", macbooks: "macbooks", accessories: "accessories", services: "services" }[product.category] || "products")}/${encodeURIComponent(product.slug || product.id)}`;
   const storefrontProducts = () => state.products.filter((product) => product.active !== false);
   const whatsappIcon = '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.04 3.2A12.73 12.73 0 0 0 5.12 22.45L3.2 29l6.72-1.77A12.73 12.73 0 1 0 16.04 3.2Zm0 2.32a10.4 10.4 0 0 1 8.84 15.88 10.4 10.4 0 0 1-13.88 3.7l-.48-.28-3.98 1.05 1.06-3.86-.32-.5A10.41 10.41 0 0 1 16.04 5.52Zm-4.3 5.54c-.24 0-.63.09-.96.45-.33.36-1.26 1.23-1.26 3s1.29 3.48 1.47 3.72c.18.24 2.49 3.98 6.16 5.42 3.04 1.2 3.66.96 4.32.9.66-.06 2.13-.87 2.43-1.71.3-.84.3-1.56.21-1.71-.09-.15-.33-.24-.69-.42-.36-.18-2.13-1.05-2.46-1.17-.33-.12-.57-.18-.81.18-.24.36-.93 1.17-1.14 1.41-.21.24-.42.27-.78.09-.36-.18-1.52-.56-2.9-1.79-1.07-.95-1.79-2.13-2-2.49-.21-.36-.02-.55.16-.73.16-.16.36-.42.54-.63.18-.21.24-.36.36-.6.12-.24.06-.45-.03-.63-.09-.18-.81-1.95-1.11-2.67-.29-.7-.59-.6-.81-.61h-.69Z"/></svg>';
@@ -387,23 +395,43 @@ const SurgeStore = (() => {
     };
   };
   const normalizeCategory = (value) => ({ phones: "phones", phone: "phones", laptops: "laptops", laptop: "laptops", macbooks: "macbooks", macbook: "macbooks", accessories: "accessories", accessory: "accessories", services: "services", service: "services" }[categoryKey(value)] || categoryKey(value));
+  const normalizeCondition = (value) => {
+    const condition = normalizeSearchText(value);
+    if (/uk\s*used|new\s*\/\s*uk\s*used/.test(condition)) return "UK Used";
+    if (condition === "used") return "Used";
+    if (/refurb/.test(condition)) return "Refurbished";
+    return "Brand New";
+  };
   const titleCase = (value) => String(value || "").replace(/\b\w/g, (char) => char.toUpperCase());
   const statusForStock = (stock) => Number(stock || 0) <= 0 ? "Out of Stock" : Number(stock || 0) <= 3 ? "Low Stock" : "In Stock";
   const allowedCategories = ["phones", "laptops", "macbooks", "accessories", "services"];
   const isPlaceholderProduct = (product) =>
     normalizeSearchText(product?.name) === "new product" &&
     /^new-product/i.test(String(product?.localId || product?.id || product?.slug || ""));
+  function resolveProduct(identifier, products = state.products) {
+    const requested = comparableProductIdentifier(identifier);
+    if (!requested) return null;
+    const match = (value) => comparableProductIdentifier(value) === requested;
+    return (products || []).find((product) => [
+      product.id,
+      product.localId,
+      product.local_id,
+      product.slug,
+      product.dbId,
+      product.db_id,
+      product.uuid,
+      ...(Array.isArray(product.legacyIds) ? product.legacyIds : []),
+    ].some(match)) || null;
+  }
   const dedupeProducts = (products) => {
     const seen = new Set();
-    let keptPlaceholder = false;
     return normalizeProducts(products).filter((product) => {
-      const key = product.dbId || product.localId || product.id;
+      const key = product.dbId || product.localId || product.slug || product.id;
       if (key && seen.has(key)) return false;
       if (key) seen.add(key);
-      if (!isPlaceholderProduct(product)) return true;
-      if (keptPlaceholder) return false;
-      keptPlaceholder = true;
-      return true;
+      // Drafts are browser-only. Never surface old "New Product" placeholders from
+      // a prior session or an accidental database save as catalogue products.
+      return !isPlaceholderProduct(product);
     });
   };
   const productsForPage = (category, products = storefrontProducts()) => {
@@ -426,18 +454,19 @@ const SurgeStore = (() => {
         }
       : (product.specs || {});
     const stock = Number.isFinite(Number(product.stock)) ? Number(product.stock) : 1;
+    const stableId = String(product.localId || product.local_id || product.slug || product.id || slugify(product.name)).trim();
     return {
-      id: product.id || product.slug || slugify(product.name),
-      localId: product.localId || product.local_id || product.id || product.slug || slugify(product.name),
+      id: stableId,
+      localId: stableId,
       dbId: product.dbId || product.db_id || product.uuid || "",
       source: product.source || (product.dbId || product.db_id || product.uuid ? "supabase" : "local"),
-      slug: product.slug || product.id || slugify(product.name),
+      slug: String(product.slug || stableId).trim(),
       name: product.name || "Untitled Product",
       category,
       subcategory: product.subcategory || titleFor(category),
       brand: product.brand || "Surge Tech",
       model: product.model || product.name || "",
-      condition: normalizeSearchText(product.condition) === "used" ? "UK Used" : product.condition || "Brand New",
+      condition: normalizeCondition(product.condition),
       price: Number.isFinite(price) ? price : 0,
       oldPrice,
       originalPrice: oldPrice,
@@ -459,6 +488,7 @@ const SurgeStore = (() => {
       serviceGroup: product.serviceGroup || "",
       active: product.active !== false,
       whatsappTemplate: product.whatsappTemplate || "",
+      legacyIds: Array.isArray(product.legacyIds) ? product.legacyIds.filter(Boolean) : String(product.legacyIds || product.legacy_ids || "").split(/\n|,/).map((item) => item.trim()).filter(Boolean),
       createdAt: product.createdAt || todayStamp(),
       updatedAt: product.updatedAt || todayStamp(),
     };
@@ -493,6 +523,7 @@ const SurgeStore = (() => {
       tags: Array.isArray(row.tags) ? row.tags : [],
       featured: row.featured,
       topSelling: row.top_selling,
+      topRated: row.top_rated,
       active: row.active,
       serviceGroup: row.service_group || "",
       whatsappTemplate: row.whatsapp_template || "",
@@ -527,6 +558,7 @@ const SurgeStore = (() => {
       images: Array.isArray(normalized.images) ? normalized.images.filter((item) => validImageSrc(item) && !isDataImageSrc(item)) : [],
       featured: Boolean(normalized.featured),
       top_selling: Boolean(normalized.topSelling),
+      top_rated: Boolean(normalized.topRated),
       service_group: normalized.serviceGroup || "",
       active: normalized.active !== false,
       whatsapp_template: normalized.whatsappTemplate || "",
@@ -656,6 +688,7 @@ const SurgeStore = (() => {
   async function saveAdminProduct(product) {
     const normalized = normalizeProducts([product])[0];
     if (!normalized?.id) throw new Error("Product is missing a stable product ID.");
+    if (isPlaceholderProduct(normalized)) throw new Error("Give the draft a product name before saving. Placeholder products are never added to Supabase.");
     if ((product.images || []).some(isDataImageSrc)) {
       throw new Error("Product images must be saved as URLs. Please upload images to Supabase Storage or paste image URLs before saving.");
     }
@@ -991,6 +1024,7 @@ const SurgeStore = (() => {
     if (filter.brand !== "all") output = output.filter((product) => (product.brand || "").toLowerCase() === filter.brand.toLowerCase());
     if (filter.condition !== "all") output = output.filter((product) => normalizeSearchText(product.condition) === normalizeSearchText(filter.condition));
     if (filter.available) output = output.filter((product) => (product.stock || 0) > 0);
+    if (filter.flashDeals) output = output.filter((product) => ["phones", "laptops", "macbooks"].includes(product.category) && discountFor(product) >= 10);
     if (filter.min) output = output.filter((product) => parsePrice(product.price) >= Number(filter.min));
     if (filter.max) output = output.filter((product) => parsePrice(product.price) <= Number(filter.max));
     const queryActive = Boolean(normalizeSearchText(filter.query));
@@ -1016,18 +1050,18 @@ const SurgeStore = (() => {
   function renderGrid(element, items, limit = items.length) {
     const visibleItems = items.slice(0, limit);
     element.innerHTML = items.length
-      ? `${visibleItems.map(productCard).join("")}${visibleItems.length < items.length ? `<div class="product-load-more"><button class="btn-secondary" type="button" data-load-more>View More Products</button><small>Showing ${visibleItems.length} of ${items.length}</small></div>` : ""}`
+      ? `${visibleItems.map(productCard).join("")}${visibleItems.length < items.length ? `<div class="product-load-more"><button class="btn-secondary" type="button" data-load-more>View More Products</button></div>` : ""}`
       : `<div class="empty-state"><h3>No products found</h3><p>Try changing your search or filters.</p></div>`;
   }
 
   function renderHome(root) {
     const products = storefrontProducts();
     const flashProducts = products
-      .filter((product) => product.active !== false && product.category !== "services" && discountFor(product) > 0)
+      .filter((product) => ["phones", "laptops", "macbooks"].includes(product.category) && discountFor(product) >= 10)
       .sort((a, b) => discountFor(b) - discountFor(a) || (b.reviews || 0) - (a.reviews || 0))
       .slice(0, 10);
     const slideData = [
-      ["Flash Sales", "Save up to 50% on selected gadgets", "Shop Deals", "accessories", "/accessories.html"],
+      ["Flash Sales", "Genuine savings on selected phones and computers", "Shop Deals", "phones", "/search.html?deals=flash"],
       ["New Arrivals", "Fresh phones, laptops and accessories in stock", "Explore Now", "phones", "/Phones.html"],
       ["Weekly Discounts", "Better prices on trusted tech every week", "View Offers", "laptops", "/Laptops.html"],
       ["MacBook Deals", "Premium Apple laptops for work and school", "Shop MacBooks", "macbooks", "/Macbooks.html"],
@@ -1054,10 +1088,11 @@ const SurgeStore = (() => {
         <aside class="promo-card"><span class="eyebrow">Today only</span><h3>Order by WhatsApp or cart</h3><p>Ask for availability, delivery and warranty before you buy.</p><a class="btn-whatsapp" href="${whatsAppLink()}" target="_blank" rel="noopener">Chat now</a></aside>
       </div>
       <div class="trust-strip"><div>Fast delivery</div><div>Warranty support</div><div>Secure payment</div><div>Tested gadgets</div></div>
-      ${homeCollectionShell("Flash Sales", "/accessories.html", "flash")}
+      ${homeCollectionShell("Flash Sales", "/search.html?deals=flash", "flash")}
       ${homeCollectionShell("Top Phones", "/Phones.html", "phones")}
       ${homeCollectionShell("Laptops and MacBooks", "/Laptops.html", "computers")}
       ${homeCollectionShell("Accessories", "/accessories.html", "accessories")}
+      ${homeCollectionShell("Services & Repairs", "/services.html", "services")}
       <section class="section stats"><div class="stat"><strong>500+</strong>Customers served</div><div class="stat"><strong>4.8</strong>Average rating</div><div class="stat"><strong>24h</strong>Support response</div><div class="stat"><strong>6</strong>Core services</div></section>
     `;
     hydrateHomeCollections(root, {
@@ -1065,6 +1100,7 @@ const SurgeStore = (() => {
       phones: products.filter((product) => product.category === "phones").slice(0, 5),
       computers: products.filter((product) => ["laptops", "macbooks"].includes(product.category)).slice(0, 5),
       accessories: products.filter((product) => product.category === "accessories").slice(0, 5),
+      services: products.filter((product) => product.category === "services").slice(0, 6),
     });
     startHero();
   }
@@ -1078,7 +1114,8 @@ const SurgeStore = (() => {
       if (!section || section.dataset.rendered) return;
       const items = collections[section.dataset.homeCollection] || [];
       const grid = section.querySelector(".product-grid");
-      grid.innerHTML = items.map(productCard).join("");
+      grid.classList.toggle("service-grid", section.dataset.homeCollection === "services");
+      grid.innerHTML = items.map(section.dataset.homeCollection === "services" ? serviceCard : productCard).join("");
       grid.removeAttribute("aria-busy");
       section.dataset.rendered = "true";
     };
@@ -1103,13 +1140,14 @@ const SurgeStore = (() => {
   }
 
   function renderCategory(root, category) {
-    state.filters = { ...state.filters, category, brand: "all", condition: "all", sort: "popular", min: "", max: "", available: false };
-    const title = titleFor(category);
+    const flashDeals = new URLSearchParams(location.search).get("deals") === "flash";
+    state.filters = { ...state.filters, category, brand: "all", condition: "all", sort: "popular", min: "", max: "", available: false, flashDeals };
+    const title = flashDeals ? "Flash Sales" : titleFor(category);
     const products = productsForPage(category);
     const brands = [...new Map(products.map((product) => [(product.brand || "Other").toLowerCase(), brandLabel(product.brand)])).entries()]
       .sort((a, b) => a[1].localeCompare(b[1]));
     root.innerHTML = `
-      <section class="page-hero"><span class="eyebrow">Surge Tech Store</span><h1>${title}</h1><p>Browse trusted ${title.toLowerCase()} with live search, filters, sorting, cart and WhatsApp ordering.</p></section>
+      <section class="page-hero"><span class="eyebrow">Surge Tech Store</span><h1>${title}</h1><p>${flashDeals ? "Genuine discounted phones, laptops, and MacBooks only." : `Browse trusted ${title.toLowerCase()} with live search, filters, sorting, cart and WhatsApp ordering.`}</p></section>
       <div class="filters-layout section">
         <aside class="filter-panel">
           <button class="filter-close" type="button" data-filter-close>Close filters</button>
@@ -1199,13 +1237,17 @@ const SurgeStore = (() => {
 
   function renderProduct(root) {
     const products = storefrontProducts();
-    const queryId = new URLSearchParams(location.search).get("id");
+    const params = new URLSearchParams(location.search);
+    const queryId = ["id", "localId", "local_id", "slug", "dbId", "db_id", "uuid", "product"].map((key) => params.get(key)).find(Boolean);
     const pathSegments = location.pathname.split("/").filter(Boolean);
-    const id = queryId || (pathSegments.length >= 2 ? pathSegments[pathSegments.length - 1] : products[0]?.id);
-    const product = productById(id) || products.find((item) => item.slug === id);
+    const pathId = pathSegments.length >= 2 && !/\.html?$/i.test(pathSegments[pathSegments.length - 1]) ? pathSegments[pathSegments.length - 1] : "";
+    const id = queryId || pathId;
+    const product = resolveProduct(id, products);
     if (!product) {
       document.title = "Product Not Found | Surge Tech UG";
-      root.innerHTML = `<section class="page-hero"><h1>Product not found</h1><p>This product may be unavailable, renamed, or no longer listed. Browse our current technology catalogue or ask us for help.</p><a class="btn-primary" href="/index.html">Browse products</a> <a class="btn-whatsapp" href="${whatsAppLink()}" target="_blank" rel="noopener">Ask on WhatsApp</a></section>`;
+      console.warn("Surge product resolver could not find the requested product.", { requestedId: id || null, query: location.search, path: location.pathname });
+      const alternatives = products.filter((item) => ["phones", "laptops", "macbooks"].includes(item.category)).slice(0, 4);
+      root.innerHTML = `<section class="page-hero product-not-found"><h1>Product not found</h1><p>Sorry, this product is no longer available or the link is invalid.</p><div class="detail-actions"><a class="btn-primary" href="/index.html">Continue Shopping</a><a class="btn-secondary" href="/Phones.html">View Phones</a><a class="btn-secondary" href="/Laptops.html">View Laptops</a></div></section><section class="section"><div class="section-head"><h2>Available products</h2></div><div class="product-grid">${alternatives.map(productCard).join("") || '<div class="empty-state"><p>Please contact us for current availability.</p></div>'}</div></section>`;
       return;
     }
     window.SurgeSEO?.updateProduct(product);
@@ -1558,11 +1600,16 @@ const SurgeStore = (() => {
     const price = parsePrice(data.get("price"));
     const oldPrice = parsePrice(data.get("oldPrice"));
     const stock = Number(data.get("stock") || 0);
-    const nextId = slugify(data.get("id") || name);
-    const localId = String(data.get("localId") || previous.localId || nextId).trim();
+    const requestedId = slugify(data.get("id") || name);
+    // Existing records retain their canonical/local identifier when edited. This
+    // keeps bookmarks, carts, wishlists and Supabase upserts stable even if an
+    // admin changes the display name or types a different value in the ID field.
+    const hasPersistedIdentity = Boolean(previous.dbId || previous.localId || previous.id);
+    const nextId = hasPersistedIdentity ? canonicalProductId(previous) : requestedId;
+    const localId = hasPersistedIdentity ? String(previous.localId || previous.id || nextId).trim() : requestedId;
     const dbId = String(data.get("dbId") || previous.dbId || "").trim();
     const source = String(data.get("source") || previous.source || (dbId ? "supabase" : "local")).trim();
-    return { ...previous, id: nextId, localId, dbId, source, slug: nextId, name, category: normalizeCategory(data.get("category")), subcategory: data.get("subcategory").trim(), brand: data.get("brand").trim(), model: data.get("model").trim(), condition: data.get("condition"), price, oldPrice, originalPrice: oldPrice, currency: "UGX", stock, badge: data.get("badge").trim(), status: data.get("status") || statusForStock(stock), rating: Number(data.get("rating") || 4.5), reviews: Number(data.get("reviews") || 0), images: data.get("images").split(/\n/).map((item) => item.trim()).filter(Boolean), shortDescription: data.get("shortDescription").trim(), description: data.get("description").trim(), specs: { processor: data.get("processor").trim(), ram: data.get("ram").trim(), storage: data.get("storage").trim(), display: data.get("display").trim(), graphics: data.get("graphics").trim(), battery: data.get("battery").trim() }, tags: data.get("tags").split(/\n|,/).map((item) => item.trim()).filter(Boolean), featured: data.get("featured") === "on", topSelling: data.get("topSelling") === "on", topRated: data.get("topRated") === "on", serviceGroup: data.get("serviceGroup") || "", active: data.get("active") === "active", whatsappTemplate: data.get("whatsappTemplate").trim(), createdAt: previous.createdAt || todayStamp(), updatedAt: todayStamp() };
+    return { ...previous, id: nextId, localId, dbId, source, slug: hasPersistedIdentity ? String(previous.slug || nextId).trim() : requestedId, name, category: normalizeCategory(data.get("category")), subcategory: data.get("subcategory").trim(), brand: data.get("brand").trim(), model: data.get("model").trim(), condition: normalizeCondition(data.get("condition")), price, oldPrice, originalPrice: oldPrice, currency: "UGX", stock, badge: data.get("badge").trim(), status: data.get("status") || statusForStock(stock), rating: Number(data.get("rating") || 4.5), reviews: Number(data.get("reviews") || 0), images: data.get("images").split(/\n/).map((item) => item.trim()).filter(Boolean), shortDescription: data.get("shortDescription").trim(), description: data.get("description").trim(), specs: { processor: data.get("processor").trim(), ram: data.get("ram").trim(), storage: data.get("storage").trim(), display: data.get("display").trim(), graphics: data.get("graphics").trim(), battery: data.get("battery").trim() }, tags: data.get("tags").split(/\n|,/).map((item) => item.trim()).filter(Boolean), featured: data.get("featured") === "on", topSelling: data.get("topSelling") === "on", topRated: data.get("topRated") === "on", serviceGroup: data.get("serviceGroup") || "", active: data.get("active") === "active", whatsappTemplate: data.get("whatsappTemplate").trim(), createdAt: previous.createdAt || todayStamp(), updatedAt: todayStamp() };
   }
 
   function compressImageFile(file) {
