@@ -49,9 +49,6 @@ create table if not exists orders (
   created_at timestamp default now()
 );
 
--- Safe for existing projects: add the admin's Top rated flag without
--- recreating product data.
-alter table products add column if not exists top_rated boolean default false;
 alter table products add column if not exists legacy_ids jsonb default '[]'::jsonb;
 
 create table if not exists service_inquiries (
@@ -142,7 +139,6 @@ select
   p.tags,
   p.featured,
   p.top_selling,
-  p.top_rated,
   p.service_group,
   p.active,
   p.whatsapp_template,
