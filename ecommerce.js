@@ -82,10 +82,10 @@ const SurgeStore = (() => {
     try { decoded = decodeURIComponent(decoded.replace(/\+/g, " ")); } catch (error) { console.warn("Could not decode product identifier.", { value, error }); }
     return decoded.trim();
   };
-  const comparableProductIdentifier = (value) => decodeProductIdentifier(value).toLowerCase().replace(/[\s_]+/g, "-").replace(/[^a-z0-9-]/g, "");
-  const canonicalProductId = (product) => String(product?.slug || product?.localId || product?.local_id || product?.id || "").trim();
+  const comparableProductIdentifier = (value) => window.SurgeProductRouting?.comparableIdentifier(value) || decodeProductIdentifier(value).toLowerCase().replace(/[\s_]+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-/g, "");
+  const canonicalProductId = (product) => window.SurgeProductRouting?.productIdentifier(product) || String(product?.slug || product?.localId || product?.local_id || product?.id || "").trim();
   const productById = (id) => resolveProduct(id);
-  const productHref = (product) => window.SurgeSEO?.productPath(product) || `/${({ phones: "phones", laptops: "laptops", macbooks: "macbooks", accessories: "accessories", services: "services" }[product.category] || "products")}/${encodeURIComponent(product.slug || product.id)}`;
+  const productHref = (product) => window.SurgeProductRouting?.productPath(product) || "";
   const storefrontProducts = () => state.products.filter((product) => product.active !== false);
   const whatsappIcon = '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.04 3.2A12.73 12.73 0 0 0 5.12 22.45L3.2 29l6.72-1.77A12.73 12.73 0 1 0 16.04 3.2Zm0 2.32a10.4 10.4 0 0 1 8.84 15.88 10.4 10.4 0 0 1-13.88 3.7l-.48-.28-3.98 1.05 1.06-3.86-.32-.5A10.41 10.41 0 0 1 16.04 5.52Zm-4.3 5.54c-.24 0-.63.09-.96.45-.33.36-1.26 1.23-1.26 3s1.29 3.48 1.47 3.72c.18.24 2.49 3.98 6.16 5.42 3.04 1.2 3.66.96 4.32.9.66-.06 2.13-.87 2.43-1.71.3-.84.3-1.56.21-1.71-.09-.15-.33-.24-.69-.42-.36-.18-2.13-1.05-2.46-1.17-.33-.12-.57-.18-.81.18-.24.36-.93 1.17-1.14 1.41-.21.24-.42.27-.78.09-.36-.18-1.52-.56-2.9-1.79-1.07-.95-1.79-2.13-2-2.49-.21-.36-.02-.55.16-.73.16-.16.36-.42.54-.63.18-.21.24-.36.36-.6.12-.24.06-.45-.03-.63-.09-.18-.81-1.95-1.11-2.67-.29-.7-.59-.6-.81-.61h-.69Z"/></svg>';
   const titleFor = (category) =>
@@ -455,12 +455,16 @@ const SurgeStore = (() => {
       : (product.specs || {});
     const stock = Number.isFinite(Number(product.stock)) ? Number(product.stock) : 1;
     const stableId = String(product.localId || product.local_id || product.slug || product.id || slugify(product.name)).trim();
+    const rawSlug = String(product.slug || stableId).trim();
+    const slug = window.SurgeProductRouting?.productSlug({ ...product, slug: rawSlug }) || slugify(rawSlug);
+    const legacyIds = Array.isArray(product.legacyIds) ? product.legacyIds.filter(Boolean) : String(product.legacyIds || product.legacy_ids || "").split(/\n|,/).map((item) => item.trim()).filter(Boolean);
+    if (rawSlug && rawSlug !== slug && !legacyIds.includes(rawSlug)) legacyIds.push(rawSlug);
     return {
       id: stableId,
       localId: stableId,
       dbId: product.dbId || product.db_id || product.uuid || "",
       source: product.source || (product.dbId || product.db_id || product.uuid ? "supabase" : "local"),
-      slug: String(product.slug || stableId).trim(),
+      slug,
       name: product.name || "Untitled Product",
       category,
       subcategory: product.subcategory || titleFor(category),
@@ -488,7 +492,7 @@ const SurgeStore = (() => {
       serviceGroup: product.serviceGroup || "",
       active: product.active !== false,
       whatsappTemplate: product.whatsappTemplate || "",
-      legacyIds: Array.isArray(product.legacyIds) ? product.legacyIds.filter(Boolean) : String(product.legacyIds || product.legacy_ids || "").split(/\n|,/).map((item) => item.trim()).filter(Boolean),
+      legacyIds,
       createdAt: product.createdAt || todayStamp(),
       updatedAt: product.updatedAt || todayStamp(),
     };
@@ -527,6 +531,7 @@ const SurgeStore = (() => {
       active: row.active,
       serviceGroup: row.service_group || "",
       whatsappTemplate: row.whatsapp_template || "",
+      legacyIds: row.legacy_ids || [],
       createdAt: row.created_at,
       updatedAt: row.updated_at,
     }])[0];

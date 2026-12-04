@@ -1,87 +1,69 @@
-# Surge Tech UG Website Audit Report
+# Surge Tech UG Product Routing Audit Report
 
-Audit date: 2026-07-27
+Audit date: 2026-12-04
 
-## Result
+## Executive result
 
-The clean product URL routing issue was traced to relative asset and navigation paths in the shared product renderer. The Netlify rewrite correctly served `product.html` at paths such as `/phones/iphone-14-pro-128gb`, but the browser then requested resources such as `/phones/ecommerce.js` and `/phones/Images/...` instead of the site-root resources. This prevented the product application from loading.
+The remaining broken product-card problem was architectural: the Netlify build generated rewrites only for the bundled catalogue, while the storefront can load a newer and different catalogue from Supabase at runtime. A product visible from Supabase but absent from `products-data.js` could therefore receive a clean link that Netlify did not serve.
 
-The product and landing-page templates now use root-relative CSS and JavaScript paths. The shared renderer also uses root-relative image paths and internal navigation. This makes direct clean URLs, product links, related products, search results, header navigation, cart actions and landing-page links work independently of the current URL depth.
+The storefront now has category-specific wildcard rewrites for every product route family. Any valid product currently loaded from Supabase can use a clean URL immediately, without a manual HTML file, static route entry, or `products-data.js` edit.
 
-## Issues found and fixed
+## Root cause and resolution
 
-| Area | Issue | Fix |
-| --- | --- | --- |
-| Clean product routing | Product pages loaded the template but failed to load runtime assets after a Netlify rewrite. | Changed shared template assets to root-relative URLs and made renderer-owned navigation root-relative. |
-| Product resolver | An unknown clean slug could fall back to the first product in the catalogue. | Resolve by query `id` or final pathname segment only; show a clear product-not-found state for unknown products. |
-| Product images | Relative `Images/...` product paths were resolved below `/phones/`, `/laptops/`, etc. | Normalise local image paths to root-relative URLs while retaining external and data-image URLs. |
-| Internal links | Header, mobile navigation, category selector, footer, product breadcrumbs, checkout and search links could become relative to a clean product URL. | Converted renderer-generated internal destinations to site-root paths. |
-| Product structured data | Formatted display prices could become `0` in JSON-LD. | Parse the numeric UGX amount before writing Product Offer schema. |
-| Deployment build | The active route and sitemap generator needed a build validation pass. | Rebuilt `dist` successfully and verified generated redirects, sitemap and favicon output. |
+| Finding | Resolution |
+| --- | --- |
+| Per-product Netlify rewrites were generated only from `products-data.js`. | Added generic 200 rewrites for `/phones/*`, `/laptops/*`, `/macbooks/*`, `/accessories/*` and `/services/*` to `product.html`. |
+| Clean route generation existed in more than one JavaScript module. | Added `product-routing.js` as the single shared canonical path and slug utility used by the storefront and SEO modules. |
+| Supabase product identifiers can differ from bundled identifiers. | The reusable resolver checks slug, local ID, database ID/UUID and legacy IDs; it resolves after the current Supabase-first catalogue load. |
+| Old clean or query identifiers could risk wrong fallback content. | Unknown product requests show a professional Product Not Found state with valid alternatives. They never render a different product. |
+| A locally stored image path could fail from a nested clean URL. | Existing root-relative asset/image normalization was retained and verified in the product template. |
 
-## Routing and product verification
+## Catalogue audit results
 
-- Active product records checked: **116**.
-- Clean product rewrite rules generated: **116**.
-- Legacy query-string 301 rules generated: **116**.
-- Legacy standalone page redirect generated: **1**.
-- All active products passed checks for: ID, name, category, price, description, specifications, image list, local image-file presence, clean route, legacy route and sitemap entry.
-- Sitemap XML validated successfully and contains all 116 active clean product URLs plus the indexable static and SEO landing pages.
-- Example valid current route: `/phones/iphone-14-pro-128gb`.
-- `iphone-14-pro-max` is not currently a product slug in `products-data.js`; it correctly uses the missing-product state rather than showing unrelated product data.
+| Metric | Bundled catalogue | Live Supabase catalogue |
+| --- | ---: | ---: |
+| Total active products | 116 | 119 |
+| Valid reversible canonical URLs | 116 | 119 |
+| Broken product URLs | 0 | 0 |
+| Duplicate slugs | 0 | 0 |
+| Duplicate IDs | 0 | 0 |
+| Duplicate local IDs | 0 | 0 |
+| Missing image lists | 0 | 0 |
+| Missing local image paths | 0 | 0 |
 
-## Files modified in this audit
+- Products only in Supabase: **46**.
+- Products only in bundled data: **43**.
+- Generated bundled legacy query-string 301 redirects: **116**.
+- Generic category route rewrites: **5**.
 
-- `ecommerce.js`
-- `product.html`
-- `landing.html`
-- `seo.js`
-- `generate-seo-routes.py`
-- `prepare-netlify.sh` (previously updated and verified in this audit)
-- `sitemap.xml` (regenerated by the build)
-- `dist/_redirects` (generated deployment output)
+The Supabase/bundled differences confirm why static per-product rules alone were insufficient. The generic rewrites remove that dependency for runtime navigation. The sitemap remains generated from the bundled catalogue; it is a crawl-discovery mechanism, not a routing dependency.
 
-## SEO improvements verified
+## Verification completed
 
-- Canonical clean product URLs are generated from product category and slug.
-- Product title, description, Open Graph, Twitter Card, breadcrumb and Product JSON-LD are generated from the live product record.
-- Product offer pricing is numeric and uses `UGX`.
-- Robots file allows crawling and references the sitemap.
-- The sitemap contains clean URLs only for product records.
-- Favicon and manifest assets are copied to the Netlify publish directory.
+- Inspected `ecommerce.js`, product/category templates, `products-data.js`, `products.json`, `seo.js`, route generator, build script, Netlify configuration, Supabase schema, admin workflow, existing audit reports and recent Git history.
+- Built `dist` with `sh prepare-netlify.sh`.
+- Ran `audit-product-routing.py` for the bundled catalogue and the live public Supabase catalogue.
+- Validated every active product's identifier, local ID, canonical slug, category, price, images, generated path and round-trip resolution.
+- Validated generated redirect output, sitemap XML and required favicon/manifest deployment assets.
+- Confirmed clean product templates load their CSS, JavaScript, logo and product images from root-relative paths.
+- Confirmed product cards, search suggestions, wishlist cards, related products and collection cards all obtain links through the shared canonical path function.
+- Confirmed Flash Sales filters out services and only displays discounted physical products.
 
-## Performance and UX verification
+## Files changed
 
-- Product and collection images use lazy loading where appropriate, asynchronous decoding and explicit dimensions to reduce layout shift.
-- The product page has an explicit missing-product state instead of an incorrect fallback product.
-- Existing loading, cart, WhatsApp, related-product, breadcrumb and search behavior remains in the shared renderer.
-- Existing responsive CSS includes viewport overflow protection, mobile navigation, responsive product grids and image containment; no layout redesign was introduced.
+- `product-routing.js` — shared canonical category, slug and path logic.
+- `ecommerce.js` — uses the shared route utility and preserves legacy IDs while normalizing records.
+- `seo.js` — uses the same canonical product path.
+- All storefront HTML entry pages — load the shared utility before SEO and storefront code.
+- `generate-seo-routes.py` — adds generic product rewrites while retaining generated legacy redirects and sitemap entries.
+- `prepare-netlify.sh` — deploys the shared utility and runs the routing regression audit before packaging.
+- `audit-product-routing.py` — reproducible catalogue/routing regression audit with optional Supabase export comparison.
+- `supabase-schema.sql` — documents optional `legacy_ids` support for deployments that want alias persistence.
 
-## Security verification
+## Important deployment note
 
-- All generated external links that open a new tab use `rel="noopener"`.
-- Product image sources reject `javascript:` and fragment-only values before rendering.
-- No production service-role key is present in the front-end configuration path.
+The current public Supabase `storefront_products` view does not yet expose `legacy_ids`. This does not block routing: stable slugs, local IDs and database IDs are already resolved. The schema migration is included for future alias persistence and should be run through the Supabase SQL editor before enabling database-backed legacy aliases.
 
-## Deployment confirmation
+## Production deployment status
 
-The Netlify build command `sh prepare-netlify.sh` completed successfully. The resulting `dist` directory contains:
-
-- `/favicon.ico`
-- `/favicon-16x16.png`
-- `/favicon-32x32.png`
-- `/apple-touch-icon.png`
-- `/android-chrome-192x192.png`
-- `/android-chrome-512x512.png`
-- `/site.webmanifest`
-- generated `/_redirects`
-- `/robots.txt`
-- `/sitemap.xml`
-
-All current catalogue products now have a generated clean route, legacy 301 redirect and sitemap entry. Deploy the audited build through the existing Netlify configuration to publish the fixes; the currently live site will not change until that deployment completes.
-
-## Manual follow-up recommended
-
-1. In Netlify, review the deploy log once after publishing to confirm the generated `_redirects` file is accepted without warnings.
-2. Request Google Search Console validation/recrawl after deployment, especially for the new canonical clean URLs.
-3. Keep product slugs unique when adding products in the admin area; the route generator relies on one canonical slug per active product.
+The local build and catalogue audits pass. Production has not been declared updated in this report; it must be committed and pushed to `main`, then the existing Netlify deployment must complete successfully. After that deployment, verify live representative URLs and submit the updated sitemap in Google Search Console.

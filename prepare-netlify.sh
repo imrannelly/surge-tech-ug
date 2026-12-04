@@ -4,8 +4,9 @@ set -eu
 rm -rf dist
 mkdir -p dist
 python3 generate-seo-routes.py
+python3 audit-product-routing.py
 cp ./*.html dist/
-cp ecommerce.css ecommerce.js products-data.js supabase-config.js seo.js dist/
+cp ecommerce.css ecommerce.js products-data.js product-routing.js supabase-config.js seo.js dist/
 cp -R Images dist/Images
 cp robots.txt dist/
 cp sitemap.xml dist/

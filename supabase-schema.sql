@@ -32,6 +32,7 @@ create table if not exists products (
   service_group text,
   active boolean default true,
   whatsapp_template text,
+  legacy_ids jsonb default '[]'::jsonb,
   created_at timestamp default now(),
   updated_at timestamp default now()
 );
@@ -51,6 +52,7 @@ create table if not exists orders (
 -- Safe for existing projects: add the admin's Top rated flag without
 -- recreating product data.
 alter table products add column if not exists top_rated boolean default false;
+alter table products add column if not exists legacy_ids jsonb default '[]'::jsonb;
 
 create table if not exists service_inquiries (
   id uuid primary key default gen_random_uuid(),
@@ -144,6 +146,7 @@ select
   p.service_group,
   p.active,
   p.whatsapp_template,
+  p.legacy_ids,
   p.created_at,
   p.updated_at
 from products p

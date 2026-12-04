@@ -19,7 +19,7 @@
   };
   const noIndexPages = new Set(["search.html", "cart.html", "wishlist.html", "checkout.html", "confirmation.html", "admin.html"]);
   const canonicalPaths = { "phones.html": "Phones.html", "laptops.html": "Laptops.html", "macbooks.html": "Macbooks.html" };
-  const productPath = (product) => `/${({ phones: "phones", laptops: "laptops", macbooks: "macbooks", accessories: "accessories", services: "services" }[product?.category] || "products")}/${encodeURIComponent(product?.slug || product?.id || "")}`;
+  const productPath = (product) => window.SurgeProductRouting?.productPath(product) || "";
   const currentFile = () => (location.pathname.split("/").pop() || "index.html").toLowerCase();
   const absolute = (value = "") => /^https?:\/\//i.test(value) ? value : new URL(value.replace(/^\//, ""), `${SITE_URL}/`).href;
   const upsertMeta = (selector, attributes) => {

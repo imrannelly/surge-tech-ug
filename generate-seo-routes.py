@@ -47,7 +47,7 @@ def load_products():
 
 def product_path(product):
     category = CATEGORY_PATHS.get(product.get("category"), "products")
-    slug = product.get("slug") or product["id"]
+    slug = re.sub(r"[^a-z0-9]+", "-", str(product.get("slug") or product.get("localId") or product["id"]).lower()).strip("-")
     return f"/{category}/{slug}"
 
 
@@ -58,6 +58,9 @@ def write_redirects(products, output):
     lines.extend(["", "# SEO landing pages -> shared landing renderer (200 rewrite)."])
     for path in LANDING_PATHS:
         lines.append(f"{path} /landing.html 200")
+    lines.extend(["", "# Generic product routes. These keep newly-created Supabase products reachable without a build-time route entry."])
+    for category in CATEGORY_PATHS.values():
+        lines.append(f"/{category}/* /product.html 200")
     lines.extend(["", "# Legacy product URLs -> canonical clean URLs (301)."])
     for product in products:
         lines.append(f"/product.html id={product['id']} {product_path(product)} 301!")
