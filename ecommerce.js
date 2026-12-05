@@ -44,6 +44,28 @@ const SurgeStore = (() => {
     services: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80",
     default: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80",
   };
+  const serviceImageById = {
+    "logo-design": "/Images/services/graphic-design.jpg",
+    "motion-graphics": "/Images/services/graphic-design.jpg",
+    "3d-design": "/Images/services/graphic-design.jpg",
+    "social-media-graphics": "/Images/services/graphic-design.jpg",
+    "poster-design": "/Images/services/print-design.jpg",
+    "business-cards": "/Images/services/print-design.jpg",
+    flyers: "/Images/services/print-design.jpg",
+    "magazine-catalogue-design": "/Images/services/print-design.jpg",
+    "branding-package": "/Images/services/branding.jpg",
+    "website-design": "/Images/services/web-development.jpg",
+    "laptop-repair": "/Images/services/laptop-repair.jpg",
+    "keyboard-replacement": "/Images/services/laptop-repair.jpg",
+    "phone-repair": "/Images/services/phone-repair.jpg",
+    "screen-replacement": "/Images/services/phone-repair.jpg",
+    "battery-replacement": "/Images/services/phone-repair.jpg",
+    "software-installation": "/Images/services/software-support.jpg",
+    "windows-installation": "/Images/services/software-support.jpg",
+    "macos-installation": "/Images/services/software-support.jpg",
+    "general-diagnosis": "/Images/services/software-support.jpg",
+    "data-recovery": "/Images/services/data-recovery.jpg",
+  };
 
   const state = {
     products: [],
@@ -1341,17 +1363,16 @@ const SurgeStore = (() => {
 
   function serviceCard(service) {
     const group = service.serviceGroup === "repair" ? "Repair" : "Graphic Design";
-    const fallback = imageFallbackFor(service);
+    const serviceImage = serviceImageById[service.id] || serviceImageById[service.localId] || imageFor(service);
     return `
-      <article class="service-tile" data-service-chat="${service.id}" data-service-group="${service.serviceGroup || "design"}">
-        <div class="service-icon"><img loading="lazy" decoding="async" width="240" height="240" src="${imageFor(service)}" onerror="this.onerror=null;this.src='${fallback}'" alt="${service.name}"></div>
+      <article class="service-tile">
+        <div class="service-icon"><img loading="lazy" decoding="async" width="480" height="320" src="${serviceImage}" onerror="this.onerror=null;this.src='${imageFallbackFor(service)}'" alt="${service.name} service from Surge Tech UG"></div>
         <div class="service-copy">
           <span>${group}</span>
           <h3>${service.name}</h3>
-          <p>${service.description || shortDetails(service)}</p>
-          <strong>From ${displayPrice(service)}</strong>
+          <p>${service.shortDescription || service.description || shortDetails(service)}</p>
         </div>
-        <button class="btn-secondary" type="button">Chat now</button>
+        <a class="btn-whatsapp service-whatsapp" href="${whatsAppLink(service, `Hello Surge Tech UG, I need help with ${service.name}. Please advise on the requirements and next steps.`)}" target="_blank" rel="noopener">Chat on WhatsApp</a>
       </article>
     `;
   }
@@ -1365,7 +1386,7 @@ const SurgeStore = (() => {
       <section class="section service-intro"><div><h2>Professional help for your brand and devices</h2><p>We support businesses, students, creators, and everyday tech users with clear communication, practical timelines, and WhatsApp follow-up.</p></div><a class="btn-whatsapp" href="${whatsAppLink()}" target="_blank" rel="noopener">WhatsApp Surge Tech</a></section>
       <section class="section"><div class="section-head"><h2>Graphic Design Services</h2><span>Branding, digital content, and visual design</span></div><div class="service-grid">${design.map(serviceCard).join("")}</div></section>
       <section class="section"><div class="section-head"><h2>Repair Services</h2><span>Laptop, phone, software, and diagnosis support</span></div><div class="service-grid">${repair.map(serviceCard).join("")}</div></section>
-      <section class="section service-cta"><h2>Need something custom?</h2><p>Send us your request and we will guide you on availability, timing, and pricing.</p><a class="btn-whatsapp" href="${whatsAppLink()}" target="_blank" rel="noopener">Start a WhatsApp chat</a></section>
+      <section class="section service-cta"><h2>Need something custom?</h2><p>Send us your request and we will guide you on the requirements and next steps.</p><a class="btn-whatsapp" href="${whatsAppLink()}" target="_blank" rel="noopener">Start a WhatsApp chat</a></section>
     `;
   }
 
@@ -1386,7 +1407,7 @@ const SurgeStore = (() => {
         <p>Share a few details and we will continue the conversation on WhatsApp with a Surge Tech ${role.toLowerCase()}.</p>
         <label>Client name<input required name="name" placeholder="Your name"></label>
         <label>Phone number<input required name="phone" placeholder="0776036580"></label>
-        <label>Message<textarea required name="message" rows="5">I need help with ${service.name}. Please advise on price, timing, and requirements.</textarea></label>
+        <label>Message<textarea required name="message" rows="5">I need help with ${service.name}. Please advise on the requirements and next steps.</textarea></label>
         <button class="btn-whatsapp" type="submit">Send on WhatsApp</button>
       </form>
     `;

@@ -1126,3 +1126,38 @@ svg{
     height:16px;
   }
 }
+
+/* Locally hosted, service-specific visual cards keep the service catalogue
+   focused on a direct WhatsApp conversation instead of fixed service pricing. */
+.service-tile{
+  grid-template-columns:1fr;
+  align-items:stretch;
+  gap:0;
+  padding:0;
+  overflow:hidden;
+  cursor:default;
+}
+.service-icon{
+  width:100%;
+  height:180px;
+  border-radius:0;
+  background:#f7f3fb;
+}
+.service-icon img{width:100%;height:100%;object-fit:cover}
+.service-copy{padding:16px 16px 0}
+.service-copy p{-webkit-line-clamp:3;min-height:56px}
+.service-whatsapp{
+  align-self:stretch;
+  margin:14px 16px 16px;
+  min-height:42px;
+  padding:10px 14px;
+  font-size:13px;
+  line-height:1.2;
+}
+@media(max-width:720px){
+  .service-grid{gap:12px}
+  .service-icon{height:156px}
+  .service-copy{padding:14px 14px 0}
+  .service-copy p{min-height:0}
+  .service-whatsapp{margin:12px 14px 14px;min-height:44px}
+}
