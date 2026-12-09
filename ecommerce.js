@@ -66,6 +66,16 @@ const SurgeStore = (() => {
     "general-diagnosis": "/Images/services/software-support.jpg",
     "data-recovery": "/Images/services/data-recovery.jpg",
   };
+  const serviceImageByName = [
+    [/\bdata recovery\b/i, serviceImageById["data-recovery"]],
+    [/\b(phone repair|screen replacement|battery replacement)\b/i, serviceImageById["phone-repair"]],
+    [/\b(laptop repair|keyboard replacement)\b/i, serviceImageById["laptop-repair"]],
+    [/\b(software|windows|macos|general diagnosis)\b/i, serviceImageById["software-installation"]],
+    [/\b(website design|web development)\b/i, serviceImageById["website-design"]],
+    [/\bbranding\b/i, serviceImageById["branding-package"]],
+    [/\b(poster|business card|flyer|print design|magazine|catalogue)\b/i, serviceImageById["poster-design"]],
+    [/\b(logo|motion graphics|3d design|social media graphics)\b/i, serviceImageById["logo-design"]],
+  ];
 
   const state = {
     products: [],
@@ -213,7 +223,20 @@ const SurgeStore = (() => {
       console.warn("Could not clear old product storage cache.", error);
     }
   };
+  const canonicalServiceImage = (product) => {
+    if (normalizeCategory(product?.category) !== "services") return "";
+    const keys = [product?.localId, product?.local_id, product?.id, product?.slug]
+      .map((value) => String(value || "").trim().toLowerCase())
+      .filter(Boolean);
+    const byId = keys.map((key) => serviceImageById[key]).find(Boolean);
+    if (byId) return byId;
+    const name = String(product?.name || "").trim();
+    const matched = serviceImageByName.find(([pattern]) => pattern.test(name));
+    return matched ? matched[1] : "";
+  };
   const imageFor = (product) => {
+    const serviceImage = canonicalServiceImage(product);
+    if (serviceImage) return serviceImage;
     const first = Array.isArray(product?.images) ? product.images.find(validImageSrc) : "";
     return first ? siteAssetPath(first) : fallbackImages[product?.category] || fallbackImages.default;
   };
@@ -479,6 +502,8 @@ const SurgeStore = (() => {
     const stableId = String(product.localId || product.local_id || product.slug || product.id || slugify(product.name)).trim();
     const rawSlug = String(product.slug || stableId).trim();
     const slug = window.SurgeProductRouting?.productSlug({ ...product, slug: rawSlug }) || slugify(rawSlug);
+    const suppliedImages = (Array.isArray(product.images) ? product.images : product.image ? [product.image] : []).map((item) => String(item || "").trim()).filter((item) => validImageSrc(item) && !isDataImageSrc(item));
+    const serviceImage = canonicalServiceImage({ ...product, category, localId: stableId, slug });
     const legacyIds = Array.isArray(product.legacyIds) ? product.legacyIds.filter(Boolean) : String(product.legacyIds || product.legacy_ids || "").split(/\n|,/).map((item) => item.trim()).filter(Boolean);
     if (rawSlug && rawSlug !== slug && !legacyIds.includes(rawSlug)) legacyIds.push(rawSlug);
     return {
@@ -501,7 +526,10 @@ const SurgeStore = (() => {
       status: product.status || statusForStock(stock),
       rating: Number(product.rating || 4.5),
       reviews: Number(product.reviews || 0),
-      images: (Array.isArray(product.images) ? product.images : product.image ? [product.image] : []).map((item) => String(item || "").trim()).filter((item) => validImageSrc(item) && !isDataImageSrc(item)),
+      // Service artwork is a site-owned asset. It is normalized here so the
+      // storefront, admin previews, and later saves all share one source.
+      images: serviceImage ? [serviceImage] : suppliedImages,
+      storedImages: suppliedImages,
       colors: Array.isArray(product.colors) ? product.colors : [],
       badge: product.badge || "",
       shortDescription: product.shortDescription || product.description || "Available from Surge Tech UG.",
@@ -589,6 +617,38 @@ const SurgeStore = (() => {
       updated_at: new Date().toISOString(),
     };
   };
+
+  async function syncCanonicalServiceImageReferences() {
+    const supabase = await loadSupabaseClient();
+    if (!supabase || !state.adminAuthenticated) return { updated: 0, skipped: 0, failed: [] };
+    const candidates = state.products
+      .filter((product) => product.category === "services" && product.dbId)
+      .map((product) => ({ product, image: canonicalServiceImage(product) }))
+      .filter(({ image }) => Boolean(image));
+    let updated = 0;
+    let skipped = 0;
+    const failed = [];
+    for (const { product, image } of candidates) {
+      const stored = Array.isArray(product.storedImages) ? product.storedImages : product.images;
+      if (stored.length === 1 && siteAssetPath(stored[0]) === image) {
+        skipped += 1;
+        continue;
+      }
+      const { error } = await supabase
+        .from("products")
+        .update({ images: [image], updated_at: new Date().toISOString() })
+        .eq("id", product.dbId);
+      if (error) {
+        failed.push(product.name);
+        console.warn(`Could not sync the canonical image for ${product.name}.`, error);
+        continue;
+      }
+      product.images = [image];
+      product.storedImages = [image];
+      updated += 1;
+    }
+    return { updated, skipped, failed };
+  }
 
   async function loadProducts(includeInactive = false) {
     let products = [];
@@ -1363,7 +1423,7 @@ const SurgeStore = (() => {
 
   function serviceCard(service) {
     const group = service.serviceGroup === "repair" ? "Repair" : "Graphic Design";
-    const serviceImage = serviceImageById[service.id] || serviceImageById[service.localId] || imageFor(service);
+    const serviceImage = imageFor(service);
     return `
       <article class="service-tile">
         <div class="service-icon"><img loading="lazy" decoding="async" width="480" height="320" src="${serviceImage}" onerror="this.onerror=null;this.src='${imageFallbackFor(service)}'" alt="${service.name} service from Surge Tech UG"></div>
@@ -1887,8 +1947,10 @@ const SurgeStore = (() => {
         try {
           await signInAdmin(data.get("email"), data.get("password"));
           await Promise.all([loadSettingsOnline(), loadProducts(true), loadOrdersOnline(), loadServiceInquiriesOnline()]);
+          const serviceImageSync = await syncCanonicalServiceImageReferences();
+          if (serviceImageSync.updated) await loadProducts(true);
           renderAdmin(root);
-          toast("Signed in to Supabase");
+          toast(serviceImageSync.updated ? `Signed in; synchronized ${serviceImageSync.updated} service image paths.` : "Signed in to Supabase");
         } catch (error) {
           toast(error.message || "Could not sign in");
           button.disabled = false;
@@ -2171,6 +2233,8 @@ const SurgeStore = (() => {
     if (isAdmin) {
       if (await checkAdminAuth()) {
         await Promise.all([loadSettingsOnline(), loadProducts(true), loadOrdersOnline(), loadServiceInquiriesOnline()]);
+        const serviceImageSync = await syncCanonicalServiceImageReferences();
+        if (serviceImageSync.updated) await loadProducts(true);
       }
     } else {
       await loadProducts(false);
