@@ -3,12 +3,12 @@
   const SITE_NAME = "Surge Tech UG";
   const HOME_LOGO = `${SITE_URL}/android-chrome-512x512.png`;
   const pageMeta = {
-    "index.html": ["Laptops, Phones & MacBooks in Kampala | Surge Tech UG", "Shop tested UK-used laptops, iPhones, MacBooks, phones and accessories in Kampala, Uganda. Order from Surge Tech UG online or via WhatsApp."],
-    "phones.html": ["Phones & iPhones in Kampala, Uganda | Surge Tech UG", "Shop tested iPhones, Samsung, Tecno, Infinix and Redmi phones in Kampala. Ask Surge Tech UG about stock, warranty and delivery across Uganda."],
-    "laptops.html": ["Used Laptops in Kampala | Dell, HP & Lenovo | Surge Tech UG", "Shop tested UK-used Dell, HP, Lenovo and Asus laptops in Kampala, Uganda. Compare specifications, prices and availability at Surge Tech UG."],
-    "macbooks.html": ["MacBooks in Uganda | MacBook Air & Pro | Surge Tech UG", "Buy tested MacBook Air and MacBook Pro laptops in Kampala, Uganda. Explore available specifications, pricing and delivery from Surge Tech UG."],
-    "accessories.html": ["Laptop & Phone Accessories in Uganda | Surge Tech UG", "Shop laptop accessories, chargers, stands, storage, audio and phone essentials in Kampala, Uganda from Surge Tech UG."],
-    "services.html": ["Laptop & Phone Repair Services in Kampala | Surge Tech UG", "Get laptop repair, phone repair, software installation, graphic design and website services in Kampala, Uganda from Surge Tech UG."],
+    "index.html": ["Laptops & Phones for Sale in Kampala | Surge Tech UG", "Shop tested UK-used laptops, iPhones, MacBooks, phones and accessories in Kampala, Uganda. Order from Surge Tech UG online or via WhatsApp."],
+    "phones.html": ["Phones for Sale in Kampala, Uganda | Surge Tech UG", "Shop tested iPhones, Samsung, Tecno, Infinix and Redmi phones in Kampala. Ask Surge Tech UG about stock, warranty and delivery across Uganda."],
+    "laptops.html": ["Laptops for Sale in Kampala, Uganda | Surge Tech UG", "Shop tested UK-used Dell, HP, Lenovo and Asus laptops in Kampala, Uganda. Compare specifications, prices and availability at Surge Tech UG."],
+    "macbooks.html": ["MacBook Prices in Uganda | Surge Tech UG", "Buy tested MacBook Air and MacBook Pro laptops in Kampala, Uganda. Explore available specifications, pricing and delivery from Surge Tech UG."],
+    "accessories.html": ["Computer & Phone Accessories in Kampala | Surge Tech UG", "Shop laptop accessories, chargers, stands, storage, audio and phone essentials in Kampala, Uganda from Surge Tech UG."],
+    "services.html": ["Laptop Repair & Design Services in Kampala | Surge Tech UG", "Get laptop repair, phone repair, software installation, graphic design and website services in Kampala, Uganda from Surge Tech UG."],
     "product.html": ["Tech Products in Kampala, Uganda | Surge Tech UG", "Shop tested laptops, phones, MacBooks and accessories in Kampala, Uganda from Surge Tech UG."],
     "search.html": ["Search Tech Products | Surge Tech UG", "Search Surge Tech UG for laptops, phones, MacBooks and accessories available in Kampala, Uganda."],
     "cart.html": ["Your Cart | Surge Tech UG", "Review your selected Surge Tech UG products before checkout."],
@@ -18,9 +18,12 @@
     "admin.html": ["Admin Dashboard | Surge Tech UG", "Secure administration area for Surge Tech UG."],
   };
   const noIndexPages = new Set(["search.html", "cart.html", "wishlist.html", "checkout.html", "confirmation.html", "admin.html"]);
-  const canonicalPaths = { "phones.html": "Phones.html", "laptops.html": "Laptops.html", "macbooks.html": "Macbooks.html" };
+  const canonicalPaths = { "phones.html": "phones", "laptops.html": "laptops", "macbooks.html": "macbooks", "accessories.html": "accessories", "services.html": "services" };
   const productPath = (product) => window.SurgeProductRouting?.productPath(product) || "";
-  const currentFile = () => (location.pathname.split("/").pop() || "index.html").toLowerCase();
+  const currentFile = () => {
+    const path = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    return ({ phones: "phones.html", laptops: "laptops.html", macbooks: "macbooks.html", accessories: "accessories.html", services: "services.html" }[path] || path);
+  };
   const absolute = (value = "") => /^https?:\/\//i.test(value) ? value : new URL(value.replace(/^\//, ""), `${SITE_URL}/`).href;
   const upsertMeta = (selector, attributes) => {
     let node = document.head.querySelector(selector);
@@ -80,7 +83,7 @@
     const image = product.images?.[0] || HOME_LOGO;
     configure({ title, description, image, type: "product", canonical, robots: "index,follow,max-image-preview:large" });
     const schema = baseSchema();
-    addBreadcrumb(schema, [{ name: "Home", url: `${SITE_URL}/` }, { name: pageName(`${product.category}.html`), url: absolute(({ phones: "Phones.html", laptops: "Laptops.html", macbooks: "Macbooks.html", accessories: "accessories.html", services: "services.html" }[product.category] || "index.html")) }, { name: product.name, url: canonical }]);
+    addBreadcrumb(schema, [{ name: "Home", url: `${SITE_URL}/` }, { name: pageName(`${product.category}.html`), url: absolute(({ phones: "phones", laptops: "laptops", macbooks: "macbooks", accessories: "accessories", services: "services" }[product.category] || "")) }, { name: product.name, url: canonical }]);
     schema["@graph"].push({ "@type": "Product", name: product.name, description, image: (product.images || []).map(absolute), sku: product.id, brand: { "@type": "Brand", name: product.brand || SITE_NAME }, itemCondition: product.condition === "Brand New" ? "https://schema.org/NewCondition" : "https://schema.org/UsedCondition", offers: { "@type": "Offer", url: canonical, priceCurrency: product.currency || "UGX", price: Number(String(product.price || 0).replace(/[^0-9.]/g, "")) || 0, availability: (product.stock || 0) > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock", seller: { "@id": `${SITE_URL}/#localbusiness` } } });
     setJsonLd("surge-site-schema", schema);
   };
