@@ -74,7 +74,14 @@ def live_products():
 
 
 def esc(value):
-    return html.escape(str(value or ""), quote=True)
+    return html.escape(str("" if value is None else value), quote=True)
+
+
+def is_indexable_product(product):
+    return not (
+        str(product.get("name") or "").strip().lower() == "new product"
+        and str(product.get("localId") or product.get("local_id") or product.get("id") or "").lower().startswith("new-product")
+    )
 
 
 def absolute_image(image):
@@ -108,14 +115,14 @@ def product_title(product):
 
 def write_prerendered_pages(products):
     for category, (title, description) in CATEGORY_META.items():
-        relevant = [p for p in products if p.get("category") == category]
+        relevant = [p for p in products if p.get("category") == category and is_indexable_product(p)]
         links = "".join(f'<li><a href="{product_path(p)}">{esc(p.get("name"))}</a></li>' for p in relevant)
         content = f'<noscript><section class="page-hero"><h1>{esc(title.split(" | ")[0])}</h1><p>{esc(description)}</p></section><section class="section"><h2>Available products</h2><ul>{links}</ul></section></noscript>'
         write_static_page(category, document(title, description, f"/{category}", category, content, breadcrumb_schema(title.split(" | ")[0], f"/{category}")))
     for slug, (title, description) in LANDINGS.items():
         content = f'<noscript><section class="page-hero"><h1>{esc(title.split(" | ")[0])}</h1><p>{esc(description)}</p><p><a href="/laptops">Browse available products</a></p></section></noscript>'
         write_static_page(slug, document(title, description, f"/{slug}", "landing", content, breadcrumb_schema(title.split(" | ")[0], f"/{slug}")))
-    for product in products:
+    for product in filter(is_indexable_product, products):
         path = product_path(product)
         image = absolute_image((product.get("images") or [""])[0])
         description = product.get("shortDescription") or product.get("description") or f"{product.get('name')} available from Surge Tech UG in Kampala, Uganda."
@@ -130,12 +137,19 @@ def write_redirects(products):
         lines.append(f"{old} {target} 301!")
     lines += ["", "# Legacy product query URLs -> canonical clean URLs (301)."]
     seen_legacy_ids = set()
-    for product in products:
+    seen_legacy_paths = set()
+    for product in filter(is_indexable_product, products):
         for identifier in (product.get("id"), product.get("localId"), product.get("local_id"), product.get("slug")):
             identifier = str(identifier or "").strip()
             if not identifier or identifier in seen_legacy_ids: continue
             seen_legacy_ids.add(identifier)
             lines.append(f"/product.html id={identifier} {product_path(product)} 301!")
+        # Preserve formerly shared clean URLs without allowing them to render
+        # another product when a stable local ID and public slug diverge.
+        legacy_path = f"/{CATEGORY_PATHS.get(product.get('category'), 'products')}/{slugify(product.get('localId') or product.get('local_id') or product.get('id'))}"
+        if legacy_path != product_path(product) and legacy_path not in seen_legacy_paths:
+            seen_legacy_paths.add(legacy_path)
+            lines.append(f"{legacy_path} {product_path(product)} 301!")
     lines += ["", "# Generic product fallback for new Supabase products not present at build time."]
     for category in CATEGORY_PATHS.values(): lines.append(f"/{category}/* /product.html 200")
     (DIST / "_redirects").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -145,7 +159,7 @@ def write_sitemap(products):
     entries = [("/", "weekly", "1.0", "")]
     entries += [(f"/{slug}", "monthly" if slug == "laptop-repair-kampala" else "weekly", "0.8" if "uganda" in slug or "accessories" in slug else "0.9", "") for slug in LANDINGS]
     entries += [(f"/{category}", "monthly" if category == "services" else "weekly", "0.8" if category == "services" else "0.9", "") for category in CATEGORY_META]
-    entries += [(product_path(p), "weekly", "0.7", str(p.get("updatedAt") or p.get("updated_at") or "")[:10]) for p in products]
+    entries += [(product_path(p), "weekly", "0.7", str(p.get("updatedAt") or p.get("updated_at") or "")[:10]) for p in products if is_indexable_product(p)]
     xml = ["<?xml version=\"1.0\" encoding=\"UTF-8\"?>", '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for path, frequency, priority, lastmod in entries:
         xml += ["  <url>", f"    <loc>{SITE_URL}{path}</loc>"]
@@ -182,9 +196,14 @@ def main():
     live = live_products()
     products = live or bundled_products()
     print(f"SEO build: using {len(products)} active {'Supabase' if live else 'bundled'} products.")
-    write_redirects(products)
+    # Bundled data is a client-side availability fallback, not a safe source
+    # for static identities when Supabase is temporarily unavailable. Static
+    # product pages/redirects are emitted only from the live public catalogue;
+    # generic routing keeps new live products reachable in every build.
+    static_products = live if live else []
+    write_redirects(static_products)
     write_sitemap(products)
-    write_prerendered_pages(products)
+    write_prerendered_pages(static_products)
     write_utility_metadata()
 
 

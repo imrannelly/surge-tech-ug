@@ -10,6 +10,7 @@ const staticPaths = [
 const xml = (value) => String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&apos;");
 const slugify = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const productPath = (product) => `/${categories.has(product.category) ? product.category : "products"}/${slugify(product.slug || product.local_id || product.id)}`;
+const isIndexableProduct = (product) => !(String(product.name || "").trim().toLowerCase() === "new product" && String(product.local_id || product.slug || "").toLowerCase().startsWith("new-product"));
 const entry = (path, frequency, priority, lastmod = "") => `  <url>\n    <loc>${xml(SITE_URL + path)}</loc>${lastmod ? `\n    <lastmod>${xml(lastmod.slice(0, 10))}</lastmod>` : ""}\n    <changefreq>${frequency}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
 
 exports.handler = async () => {
@@ -18,7 +19,7 @@ exports.handler = async () => {
     const response = await fetch(`${SUPABASE_URL}/rest/v1/storefront_products?${query}`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
     if (!response.ok) throw new Error(`Supabase returned ${response.status}`);
     const products = await response.json();
-    const urls = [...staticPaths.map(([path, frequency, priority]) => entry(path, frequency, priority)), ...products.filter((product) => categories.has(product.category) && slugify(product.slug || product.local_id || product.id)).map((product) => entry(productPath(product), "weekly", "0.7", product.updated_at))];
+    const urls = [...staticPaths.map(([path, frequency, priority]) => entry(path, frequency, priority)), ...products.filter((product) => isIndexableProduct(product) && categories.has(product.category) && slugify(product.slug || product.local_id || product.id)).map((product) => entry(productPath(product), "weekly", "0.7", product.updated_at))];
     return { statusCode: 200, headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, s-maxage=300, stale-while-revalidate=86400" }, body: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n` };
   } catch (error) {
     return { statusCode: 503, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }, body: "Sitemap is temporarily unavailable. Please retry shortly." };

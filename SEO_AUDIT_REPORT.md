@@ -67,6 +67,14 @@
 - **Product-image accuracy:** Not completed. The implementation verifies local-path existence only; confirming that each photo depicts the advertised stock requires owner/admin review of the live catalogue.
 - **Live admin-save integration:** Not executed because it requires an authorized Supabase admin session and must not alter production data for testing. The changed SEO code does not modify the product save schema or payload.
 
+## Product-routing regression follow-up
+
+- **Root cause:** 43 of 99 active Supabase records currently use a public `slug` different from their stable `local_id`. The old clean-route resolver accepted either value, so a stale bundled pathname could resolve to a different live record that happened to retain the former local ID.
+- **Fix:** Clean product paths now resolve only when both the URL category and current public slug match the same live record. Stable IDs remain supported for legacy `product.html?id=` URLs only. Generated redirects additionally point former clean local-ID paths to their current canonical slugs.
+- **Static-build safety:** Product static pages and product-specific redirects are emitted only when the build can read the live public catalogue. When Supabase is unavailable, generic product routing is used instead of stale bundled product files that could shadow live records.
+- **Live catalogue test:** All 99 active records were inspected. There are 97 indexable records with unique canonical paths; static title, name, first image, price and canonical path checks passed for each. All 118 local image references exist, and all 153 distinct remote image URLs returned HTTP 200.
+- **Excluded placeholders:** `new-product-58023` and `new-product-52789` are active Supabase placeholder records named “New Product.” They remain untouched in Supabase but are excluded from sitemap, redirects and static SEO output, consistent with the storefront’s existing placeholder suppression.
+
 ## Deliberately unchanged
 
 - Supabase schema, product IDs, stock, prices, descriptions, images, cart, wishlist, checkout, WhatsApp and admin save functionality.

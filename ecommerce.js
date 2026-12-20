@@ -1328,8 +1328,15 @@ const SurgeStore = (() => {
     const queryId = ["id", "localId", "local_id", "slug", "dbId", "db_id", "uuid", "product"].map((key) => params.get(key)).find(Boolean);
     const pathSegments = location.pathname.split("/").filter(Boolean);
     const pathId = pathSegments.length >= 2 && !/\.html?$/i.test(pathSegments[pathSegments.length - 1]) ? pathSegments[pathSegments.length - 1] : "";
+    const pathCategory = pathSegments.length >= 2 ? normalizeCategory(pathSegments[pathSegments.length - 2]) : "";
+    // A clean route is a public canonical identity, so it must match the
+    // current category and slug exactly. Stable local IDs remain supported for
+    // legacy query URLs only; otherwise an old bundled route could display a
+    // different live Supabase record whose local ID was later reused.
+    const product = queryId
+      ? resolveProduct(queryId, products)
+      : products.find((item) => item.category === pathCategory && comparableProductIdentifier(item.slug) === comparableProductIdentifier(pathId)) || null;
     const id = queryId || pathId;
-    const product = resolveProduct(id, products);
     if (!product) {
       document.title = "Product Not Found | Surge Tech UG";
       console.warn("Surge product resolver could not find the requested product.", { requestedId: id || null, query: location.search, path: location.pathname });
