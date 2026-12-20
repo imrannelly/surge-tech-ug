@@ -140,11 +140,11 @@ const SurgeStore = (() => {
   const pageHrefForCategory = {
     all: "/index.html",
     home: "/index.html",
-    phones: "/Phones.html",
-    laptops: "/Laptops.html",
-    macbooks: "/Macbooks.html",
-    accessories: "/accessories.html",
-    services: "/services.html",
+    phones: "/phones",
+    laptops: "/laptops",
+    macbooks: "/macbooks",
+    accessories: "/accessories",
+    services: "/services",
     cart: "/cart.html",
     wishlist: "/wishlist.html",
     checkout: "/checkout.html",
@@ -349,7 +349,10 @@ const SurgeStore = (() => {
 
   const categoryKey = (value) => String(value || "accessories").toLowerCase().replace(/\s+/g, "");
   const displayPrice = (product) => money(parsePrice(product?.price));
-  const displayOldPrice = (product) => parsePrice(product?.oldPrice || product?.originalPrice) ? money(parsePrice(product?.oldPrice || product?.originalPrice)) : "";
+  const displayOldPrice = (product) => {
+    const oldPrice = parsePrice(product?.oldPrice || product?.originalPrice);
+    return oldPrice > parsePrice(product?.price) ? money(oldPrice) : "";
+  };
   const todayStamp = () => new Date().toISOString().slice(0, 10);
   const slugify = (value) => String(value || "product").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const specList = (product) => {
@@ -992,11 +995,11 @@ const SurgeStore = (() => {
           <a class="brand" href="/index.html"><img class="brand-logo" decoding="async" fetchpriority="high" width="2100" height="1500" src="/Images/Surgetech%20logo.png" alt="Surge Tech UG logo"><span class="brand-name">Surge Tech<small>Premium tech store</small></span></a>
           <select class="category-select" data-category-jump aria-label="Category">
             <option value="/index.html">All Categories</option>
-            <option value="/Phones.html">Phones</option>
-            <option value="/Laptops.html">Laptops</option>
-            <option value="/Macbooks.html">MacBooks</option>
-            <option value="/accessories.html">Accessories</option>
-            <option value="/services.html">Services</option>
+            <option value="/phones">Phones</option>
+            <option value="/laptops">Laptops</option>
+            <option value="/macbooks">MacBooks</option>
+            <option value="/accessories">Accessories</option>
+            <option value="/services">Services</option>
           </select>
           <form class="search-wrap" data-search-form>
             <input data-search-input placeholder="Search phones, laptops, accessories..." aria-label="Search products">
@@ -1010,22 +1013,22 @@ const SurgeStore = (() => {
         <nav class="nav-row">
           <div class="st-container">
             <a href="/index.html"${navClass("/index.html")}>Home</a>
-            <a href="/Phones.html"${navClass("/Phones.html")}>Phones</a>
-            <a href="/Laptops.html"${navClass("/Laptops.html")}>Laptops</a>
-            <a href="/Macbooks.html"${navClass("/Macbooks.html")}>MacBooks</a>
-            <a href="/accessories.html"${navClass("/accessories.html")}>Accessories</a>
-            <a href="/services.html"${navClass("/services.html")}>Services</a>
+            <a href="/phones"${navClass("/phones")}>Phones</a>
+            <a href="/laptops"${navClass("/laptops")}>Laptops</a>
+            <a href="/macbooks"${navClass("/macbooks")}>MacBooks</a>
+            <a href="/accessories"${navClass("/accessories")}>Accessories</a>
+            <a href="/services"${navClass("/services")}>Services</a>
             <a href="/checkout.html"${navClass("/checkout.html")}>Checkout</a>
           </div>
         </nav>
         <nav class="mobile-menu" data-mobile-menu>
           <button class="mobile-menu-close" type="button" data-close-mobile-menu>Close</button>
           <a href="/index.html"${navClass("/index.html")}>Home</a>
-          <a href="/Phones.html"${navClass("/Phones.html")}>Phones</a>
-          <a href="/Laptops.html"${navClass("/Laptops.html")}>Laptops</a>
-          <a href="/Macbooks.html"${navClass("/Macbooks.html")}>MacBooks</a>
-          <a href="/accessories.html"${navClass("/accessories.html")}>Accessories</a>
-          <a href="/services.html"${navClass("/services.html")}>Services</a>
+          <a href="/phones"${navClass("/phones")}>Phones</a>
+          <a href="/laptops"${navClass("/laptops")}>Laptops</a>
+          <a href="/macbooks"${navClass("/macbooks")}>MacBooks</a>
+          <a href="/accessories"${navClass("/accessories")}>Accessories</a>
+          <a href="/services"${navClass("/services")}>Services</a>
           <a href="/cart.html"${navClass("/cart.html")}>Cart</a>
           <a href="/wishlist.html"${navClass("/wishlist.html")}>Wishlist</a>
           <a href="/checkout.html"${navClass("/checkout.html")}>Checkout</a>
@@ -1064,7 +1067,7 @@ const SurgeStore = (() => {
             <p>Trusted gadgets, accessories, repairs, design, and digital services in ${settings.location || DEFAULT_SETTINGS.location}.</p>
             <form class="newsletter"><input placeholder="Email for offers" aria-label="Newsletter email"><button class="btn-secondary">Join</button></form>
           </div>
-          <div><h4>Categories</h4><a href="/Phones.html">Phones</a><a href="/Laptops.html">Laptops</a><a href="/accessories.html">Accessories</a><a href="/services.html">Services</a></div>
+          <div><h4>Categories</h4><a href="/phones">Phones</a><a href="/laptops">Laptops</a><a href="/macbooks">MacBooks</a><a href="/accessories">Accessories</a><a href="/services">Services</a></div>
           <div><h4>Support</h4><a href="/cart.html">Cart</a><a href="/checkout.html">Checkout</a><a href="tel:${phoneHref}">Call ${phone}</a><a href="${whatsAppLink()}" target="_blank" rel="noopener">WhatsApp</a></div>
           <div><h4>Social</h4><a href="${settings.facebook}" target="_blank" rel="noopener">Facebook</a><a href="${settings.instagram}" target="_blank" rel="noopener">Instagram</a><a href="${settings.tiktok}" target="_blank" rel="noopener">TikTok</a><a href="${settings.x}" target="_blank" rel="noopener">X</a><a href="${settings.youtube}" target="_blank" rel="noopener">YouTube</a></div>
         </div>
@@ -1366,7 +1369,7 @@ const SurgeStore = (() => {
   }
 
   function categoryHref(category) {
-    return { phones: "/Phones.html", laptops: "/Laptops.html", macbooks: "/Macbooks.html", accessories: "/accessories.html", services: "/services.html" }[category] || "/index.html";
+    return { phones: "/phones", laptops: "/laptops", macbooks: "/macbooks", accessories: "/accessories", services: "/services" }[category] || "/index.html";
   }
 
   function bindProductPage(product) {

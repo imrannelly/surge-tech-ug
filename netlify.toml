@@ -1,6 +1,13 @@
 [build]
   command = "sh prepare-netlify.sh"
   publish = "dist"
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/sitemap.xml"
+  to = "/.netlify/functions/sitemap"
+  status = 200
+  force = true
 
 [[headers]]
   for = "/*.html"
