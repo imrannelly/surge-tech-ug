@@ -119,6 +119,11 @@ const SurgeStore = (() => {
   const productById = (id) => resolveProduct(id);
   const productHref = (product) => window.SurgeProductRouting?.productPath(product) || "";
   const storefrontProducts = () => state.products.filter((product) => product.active !== false);
+  const isAvailablePhysicalProduct = (product) =>
+    ["phones", "laptops", "macbooks", "accessories"].includes(product?.category) &&
+    product.active !== false &&
+    Number(product.stock || 0) > 0 &&
+    !/^out\s*of\s*stock$/i.test(String(product.status || ""));
   const whatsappIcon = '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.04 3.2A12.73 12.73 0 0 0 5.12 22.45L3.2 29l6.72-1.77A12.73 12.73 0 1 0 16.04 3.2Zm0 2.32a10.4 10.4 0 0 1 8.84 15.88 10.4 10.4 0 0 1-13.88 3.7l-.48-.28-3.98 1.05 1.06-3.86-.32-.5A10.41 10.41 0 0 1 16.04 5.52Zm-4.3 5.54c-.24 0-.63.09-.96.45-.33.36-1.26 1.23-1.26 3s1.29 3.48 1.47 3.72c.18.24 2.49 3.98 6.16 5.42 3.04 1.2 3.66.96 4.32.9.66-.06 2.13-.87 2.43-1.71.3-.84.3-1.56.21-1.71-.09-.15-.33-.24-.69-.42-.36-.18-2.13-1.05-2.46-1.17-.33-.12-.57-.18-.81.18-.24.36-.93 1.17-1.14 1.41-.21.24-.42.27-.78.09-.36-.18-1.52-.56-2.9-1.79-1.07-.95-1.79-2.13-2-2.49-.21-.36-.02-.55.16-.73.16-.16.36-.42.54-.63.18-.21.24-.36.36-.6.12-.24.06-.45-.03-.63-.09-.18-.81-1.95-1.11-2.67-.29-.7-.59-.6-.81-.61h-.69Z"/></svg>';
   const titleFor = (category) =>
     ({ phones: "Phones", laptops: "Laptops", macbooks: "MacBooks", accessories: "Accessories", services: "Services", all: "Products" }[category] || "Products");
@@ -279,6 +284,19 @@ const SurgeStore = (() => {
     const oldPrice = parsePrice(product.oldPrice || product.originalPrice);
     return oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0;
   };
+  // Flash Sales deliberately uses the same fields that the admin writes to
+  // Supabase. A deal only exists when the stored old price is genuinely higher.
+  const isFlashSale = (product) => isAvailablePhysicalProduct(product) && discountFor(product) > 0;
+  const flashSalesProducts = (products = storefrontProducts()) =>
+    products
+      .filter(isFlashSale)
+      .sort((a, b) => {
+        const laptopPriority = (product) => ["laptops", "macbooks"].includes(product.category) ? 0 : 1;
+        return laptopPriority(a) - laptopPriority(b)
+          || discountFor(b) - discountFor(a)
+          || (b.reviews || 0) - (a.reviews || 0)
+          || String(a.name).localeCompare(String(b.name));
+      });
   const whatsAppLink = (product, customMessage) => {
     const productSpecs = product ? specList(product).slice(0, 4).join(" / ") : "";
     const text =
@@ -1111,7 +1129,7 @@ const SurgeStore = (() => {
     if (filter.brand !== "all") output = output.filter((product) => (product.brand || "").toLowerCase() === filter.brand.toLowerCase());
     if (filter.condition !== "all") output = output.filter((product) => normalizeSearchText(product.condition) === normalizeSearchText(filter.condition));
     if (filter.available) output = output.filter((product) => (product.stock || 0) > 0);
-    if (filter.flashDeals) output = output.filter((product) => ["phones", "laptops", "macbooks"].includes(product.category) && discountFor(product) >= 10);
+    if (filter.flashDeals) output = output.filter(isFlashSale);
     if (filter.min) output = output.filter((product) => parsePrice(product.price) >= Number(filter.min));
     if (filter.max) output = output.filter((product) => parsePrice(product.price) <= Number(filter.max));
     const queryActive = Boolean(normalizeSearchText(filter.query));
@@ -1131,7 +1149,9 @@ const SurgeStore = (() => {
     if (filter.sort === "popular" && queryActive) output.sort((a, b) => (relevance.get(b.id) || 0) - (relevance.get(a.id) || 0) || (b.reviews || 0) - (a.reviews || 0));
     else if (filter.sort === "popular") output.sort((a, b) => (b.reviews || 0) - (a.reviews || 0));
     if (filter.sort === "new") output.reverse();
-    return output;
+    // Preserve laptop/MacBook priority in the dedicated Flash Sales view,
+    // including products beyond the ten featured on the homepage.
+    return filter.flashDeals ? flashSalesProducts(output) : output;
   }
 
   function renderGrid(element, items, limit = items.length) {
@@ -1143,47 +1163,44 @@ const SurgeStore = (() => {
 
   function renderHome(root) {
     const products = storefrontProducts();
-    const flashProducts = products
-      .filter((product) => ["phones", "laptops", "macbooks"].includes(product.category) && discountFor(product) >= 10)
-      .sort((a, b) => discountFor(b) - discountFor(a) || (b.reviews || 0) - (a.reviews || 0))
-      .slice(0, 10);
+    const flashProducts = flashSalesProducts(products);
     const slideData = [
-      ["Flash Sales", "Genuine savings on selected phones and computers", "Shop Deals", "phones", "/search.html?deals=flash"],
-      ["New Arrivals", "Fresh phones, laptops and accessories in stock", "Explore Now", "phones", "/Phones.html"],
-      ["Weekly Discounts", "Better prices on trusted tech every week", "View Offers", "laptops", "/Laptops.html"],
-      ["MacBook Deals", "Premium Apple laptops for work and school", "Shop MacBooks", "macbooks", "/Macbooks.html"],
-      ["iPhone Deals", "Clean iPhones with warranty and support", "Shop iPhones", "phones", "/Phones.html"],
-      ["Accessories Offers", "Chargers, stands, audio and essentials", "Shop Accessories", "accessories", "/accessories.html"],
+      { label: "UK Used Laptops", headline: "Laptops for work, school and business.", copy: "Shop UK used HP, Dell and Lenovo laptops.", cta: "Shop Laptops", href: "/laptops", image: "/Images/banners/01-hp-banner-wide.webp", tone: "dark" },
+      { label: "Apple MacBooks", headline: "Find your next MacBook.", copy: "Explore MacBook Air and MacBook Pro.", cta: "Shop MacBooks", href: "/macbooks", image: "/Images/banners/02-macbook-banner-wide.webp" },
+      { label: "Smartphones", headline: "Time for a phone upgrade?", copy: "Shop iPhones, Samsung Galaxy and more.", cta: "Shop Phones", href: "/phones", image: "/Images/banners/03-phones-banner-wide.webp" },
+      { label: "Performance Laptops", headline: "Gaming, editing and everything in between.", copy: "Explore laptops for demanding tasks.", cta: "Explore Laptops", href: "/laptops", image: "/Images/banners/04-gaming-banner-wide.webp" },
+      { label: "Accessories", headline: "Complete your setup.", copy: "Chargers, earphones, laptop accessories and more.", cta: "Shop Accessories", href: "/accessories", image: "/Images/banners/05-accessories-banner-wide.webp" },
     ];
     root.innerHTML = `
       <div class="hero-shell">
         <aside class="side-cats">
-          <a href="/Phones.html">Phones and tablets</a><a href="/Laptops.html">Laptops</a><a href="/Macbooks.html">MacBooks</a>
-          <a href="/accessories.html">Accessories</a><a href="/services.html">Repairs and services</a>
+          <a href="/phones">Phones and tablets</a><a href="/laptops">Laptops</a><a href="/macbooks">MacBooks</a>
+          <a href="/accessories">Accessories</a><a href="/services">Repairs and services</a>
         </aside>
-        <section class="hero-slider">
+        <section class="hero-slider" role="region" aria-roledescription="carousel" aria-label="Featured product categories">
           ${slideData
             .map(
-              ([label, headline, cta, category, href], index) => `
-              <div class="hero-slide ${index === 0 ? "active" : ""}" style="background-image:url('${fallbackImages[category]}')">
-                <div class="hero-copy"><span>${label}</span><h1>${headline}</h1><p>Quality products, fast support, and easy ordering through cart or WhatsApp.</p><a class="btn-secondary" href="${href}">${cta}</a></div>
+              (slide, index) => `
+              <div class="hero-slide ${slide.tone === "dark" ? "hero-slide--dark-copy" : ""} ${index === 0 ? "active" : ""}" data-hero-image="${slide.image}" ${index === 0 ? `style="background-image:url('${slide.image}')"` : ""} aria-hidden="${index === 0 ? "false" : "true"}">
+                <div class="hero-copy"><span>${slide.label}</span>${index === 0 ? `<h1>${slide.headline}</h1>` : `<h2>${slide.headline}</h2>`}<p>${slide.copy}</p><a class="btn-secondary" href="${slide.href}">${slide.cta}</a></div>
               </div>`,
             )
             .join("")}
-          <div class="hero-dots">${slideData.map((_, index) => `<button class="hero-dot ${index === 0 ? "active" : ""}" data-slide="${index}"></button>`).join("")}</div>
+          <div class="hero-controls"><button class="hero-control" type="button" data-hero-previous aria-label="Show previous slide">‹</button><button class="hero-control" type="button" data-hero-next aria-label="Show next slide">›</button></div>
+          <div class="hero-dots" role="tablist" aria-label="Choose a banner slide">${slideData.map((slide, index) => `<button class="hero-dot ${index === 0 ? "active" : ""}" type="button" data-slide="${index}" role="tab" aria-label="Show ${slide.label}" aria-selected="${index === 0 ? "true" : "false"}"></button>`).join("")}</div>
         </section>
         <aside class="promo-card"><span class="eyebrow">Today only</span><h3>Order by WhatsApp or cart</h3><p>Ask for availability, delivery and warranty before you buy.</p><a class="btn-whatsapp" href="${whatsAppLink()}" target="_blank" rel="noopener">Chat now</a></aside>
       </div>
       <div class="trust-strip"><div>Fast delivery</div><div>Warranty support</div><div>Secure payment</div><div>Tested gadgets</div></div>
       ${homeCollectionShell("Flash Sales", "/search.html?deals=flash", "flash")}
-      ${homeCollectionShell("Top Phones", "/Phones.html", "phones")}
-      ${homeCollectionShell("Laptops and MacBooks", "/Laptops.html", "computers")}
-      ${homeCollectionShell("Accessories", "/accessories.html", "accessories")}
-      ${homeCollectionShell("Services & Repairs", "/services.html", "services")}
+      ${homeCollectionShell("Top Phones", "/phones", "phones")}
+      ${homeCollectionShell("Laptops and MacBooks", "/laptops", "computers")}
+      ${homeCollectionShell("Accessories", "/accessories", "accessories")}
+      ${homeCollectionShell("Services & Repairs", "/services", "services")}
       <section class="section stats"><div class="stat"><strong>500+</strong>Customers served</div><div class="stat"><strong>4.8</strong>Average rating</div><div class="stat"><strong>24h</strong>Support response</div><div class="stat"><strong>6</strong>Core services</div></section>
     `;
     hydrateHomeCollections(root, {
-      flash: flashProducts.slice(0, 5),
+      flash: flashProducts.slice(0, 10),
       phones: products.filter((product) => product.category === "phones").slice(0, 5),
       computers: products.filter((product) => ["laptops", "macbooks"].includes(product.category)).slice(0, 5),
       accessories: products.filter((product) => product.category === "accessories").slice(0, 5),
@@ -1234,7 +1251,7 @@ const SurgeStore = (() => {
     const brands = [...new Map(products.map((product) => [(product.brand || "Other").toLowerCase(), brandLabel(product.brand)])).entries()]
       .sort((a, b) => a[1].localeCompare(b[1]));
     root.innerHTML = `
-      <section class="page-hero"><span class="eyebrow">Surge Tech Store</span><h1>${title}</h1><p>${flashDeals ? "Genuine discounted phones, laptops, and MacBooks only." : `Browse trusted ${title.toLowerCase()} with live search, filters, sorting, cart and WhatsApp ordering.`}</p></section>
+      <section class="page-hero"><span class="eyebrow">Surge Tech Store</span><h1>${title}</h1><p>${flashDeals ? "Genuine discounted laptops, MacBooks, phones and accessories, with available laptops listed first." : `Browse trusted ${title.toLowerCase()} with live search, filters, sorting, cart and WhatsApp ordering.`}</p></section>
       <div class="filters-layout section">
         <aside class="filter-panel">
           <button class="filter-close" type="button" data-filter-close>Close filters</button>
@@ -2163,6 +2180,8 @@ const SurgeStore = (() => {
         state.slide = Number(slide.dataset.slide);
         updateHero();
       }
+      if (event.target.closest("[data-hero-previous]")) changeHeroSlide(-1);
+      if (event.target.closest("[data-hero-next]")) changeHeroSlide(1);
       if (event.target.closest("[data-mobile-menu-button]")) {
         event.preventDefault();
         document.querySelector("[data-mobile-menu]")?.classList.add("open");
@@ -2219,17 +2238,67 @@ const SurgeStore = (() => {
   }
 
   function updateHero() {
-    document.querySelectorAll(".hero-slide").forEach((slide, index) => slide.classList.toggle("active", index === state.slide));
-    document.querySelectorAll(".hero-dot").forEach((dot, index) => dot.classList.toggle("active", index === state.slide));
+    const slides = [...document.querySelectorAll(".hero-slide")];
+    if (!slides.length) return;
+    state.slide = ((state.slide % slides.length) + slides.length) % slides.length;
+    const activeSlide = slides[state.slide];
+    if (activeSlide?.dataset.heroImage && !activeSlide.style.backgroundImage) activeSlide.style.backgroundImage = `url('${activeSlide.dataset.heroImage}')`;
+    slides.forEach((slide, index) => {
+      const active = index === state.slide;
+      slide.classList.toggle("active", active);
+      slide.setAttribute("aria-hidden", String(!active));
+    });
+    document.querySelectorAll(".hero-dot").forEach((dot, index) => {
+      const active = index === state.slide;
+      dot.classList.toggle("active", active);
+      dot.setAttribute("aria-selected", String(active));
+    });
+  }
+
+  function changeHeroSlide(direction) {
+    const slides = document.querySelectorAll(".hero-slide");
+    if (!slides.length) return;
+    state.slide = (state.slide + direction + slides.length) % slides.length;
+    updateHero();
   }
 
   function startHero() {
-    setInterval(() => {
-      const slides = document.querySelectorAll(".hero-slide");
-      if (!slides.length) return;
-      state.slide = (state.slide + 1) % slides.length;
-      updateHero();
-    }, 4300);
+    const slider = document.querySelector(".hero-slider");
+    const slides = document.querySelectorAll(".hero-slide");
+    if (!slider || !slides.length || slider.dataset.heroReady) return;
+    slider.dataset.heroReady = "true";
+    const firstImage = slides[0]?.dataset.heroImage;
+    if (firstImage && !document.head.querySelector(`link[data-hero-preload="${firstImage}"]`)) {
+      const preload = document.createElement("link");
+      preload.rel = "preload";
+      preload.as = "image";
+      preload.href = firstImage;
+      preload.setAttribute("fetchpriority", "high");
+      preload.dataset.heroPreload = firstImage;
+      document.head.append(preload);
+    }
+    let timer = null;
+    let startX = null;
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const stop = () => { if (timer) window.clearInterval(timer); timer = null; };
+    const play = () => { stop(); if (!reducedMotion?.matches) timer = window.setInterval(() => changeHeroSlide(1), 4300); };
+    slider.addEventListener("pointerdown", (event) => { startX = event.clientX; stop(); });
+    slider.addEventListener("pointerup", (event) => {
+      if (startX !== null && Math.abs(event.clientX - startX) > 36) changeHeroSlide(event.clientX < startX ? 1 : -1);
+      startX = null; play();
+    });
+    slider.addEventListener("pointercancel", () => { startX = null; play(); });
+    slider.addEventListener("mouseenter", stop);
+    slider.addEventListener("mouseleave", play);
+    slider.addEventListener("focusin", stop);
+    slider.addEventListener("focusout", play);
+    slider.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") { event.preventDefault(); changeHeroSlide(-1); }
+      if (event.key === "ArrowRight") { event.preventDefault(); changeHeroSlide(1); }
+    });
+    reducedMotion?.addEventListener?.("change", play);
+    document.addEventListener("visibilitychange", () => document.hidden ? stop() : play());
+    play();
   }
 
   async function init() {
