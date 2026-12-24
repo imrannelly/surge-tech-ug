@@ -110,8 +110,7 @@ img,video,canvas,svg{max-width:100%}
 
 /* Performance helpers: reserve space for deferred content and span grid controls. */
 .product-media img{aspect-ratio:1/1}
-.deferred-collection{content-visibility:auto;contain-intrinsic-size:520px}
-.deferred-collection:not([data-rendered]) .product-grid{min-height:380px}
+.deferred-collection{content-visibility:visible}
 .product-load-more{grid-column:1/-1;display:grid;justify-items:center;gap:7px;padding:12px}
 .product-load-more small{color:var(--st-muted);font-weight:700}
 @media(max-width:380px){
@@ -1194,4 +1193,39 @@ svg{
   .service-copy{padding:14px 14px 0}
   .service-copy p{min-height:0}
   .service-whatsapp{margin:12px 14px 14px;min-height:44px}
+}
+
+/* Compact benefits, footer, statistics and service catalogue. */
+.home-benefits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px auto;color:var(--st-navy);font-weight:700;font-size:13px}
+.home-benefits div{display:flex;align-items:center;justify-content:center;gap:8px}
+.home-benefits span{color:var(--st);font-size:17px}
+.home-benefits+.site-footer{margin-top:0}
+.site-footer .footer-grid{grid-template-columns:1.5fr 1fr 1fr 1fr;gap:20px;padding:26px 0 16px}
+.site-footer h3,.site-footer h4{font-size:15px;margin:0 0 8px}
+.site-footer p{font-size:13px;margin:0;max-width:310px}
+.site-footer a{font-size:13px;margin:3px 0;padding:3px 0}
+.footer-social-links{display:flex;gap:4px;flex-wrap:wrap}
+.site-footer .footer-social-links a{display:grid;place-items:center;width:40px;height:40px;margin:0;padding:0;font-size:18px;font-weight:800;text-decoration:none}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:24px 0}
+.stats .stat{min-width:0;background:none;border:0;border-radius:0;box-shadow:none;padding:8px;text-align:center;font-size:12px;line-height:1.3}
+.stats .stat+.stat{border-left:1px solid var(--st-border)}
+.stats .stat strong{font-size:21px;margin:0 0 3px}
+@media(max-width:720px){
+ .search-wrap input{font-size:16px;font-weight:400}
+ .search-wrap input::placeholder{font-size:13px;font-weight:400}
+ .home-benefits{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px auto;font-size:12px}
+ .home-benefits div{justify-content:flex-start}
+ .site-footer .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:20px 0 12px}
+ .footer-grid>div:first-child,.footer-social{grid-column:1/-1}
+ .site-footer .footer-grid a:not(.footer-social-links a){display:flex;align-items:center;min-height:36px;margin:0}
+ .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+ .stats .stat{padding:6px 3px;font-size:10px;overflow-wrap:anywhere}
+ .stats .stat strong{font-size:17px}
+ .service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .service-tile{display:flex;flex-direction:column;min-width:0}
+ .service-icon{height:auto;aspect-ratio:4/3}
+ .service-copy{padding:10px 10px 0;flex:1;min-width:0}
+ .service-copy h3{font-size:14px;overflow-wrap:anywhere}
+ .service-copy p{font-size:12px;line-height:1.35;min-height:0}
+ .service-whatsapp{margin:10px;min-height:44px;padding:8px 5px;font-size:11px;text-align:center}
 }

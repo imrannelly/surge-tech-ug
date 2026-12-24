@@ -1041,16 +1041,16 @@ const SurgeStore = (() => {
     document.body.insertAdjacentHTML(
       "beforeend",
       `
+      ${document.body.dataset.page === "home" ? `<section class="st-container home-benefits" aria-label="Customer benefits"><div><span aria-hidden="true">🚚</span> Fast delivery</div><div><span aria-hidden="true">✓</span> Warranty support</div><div><span aria-hidden="true">🔒</span> Secure payment</div><div><span aria-hidden="true">✓</span> Tested gadgets</div></section>` : ""}
       <footer class="site-footer">
         <div class="st-container footer-grid">
           <div>
             <h3>${settings.businessName || DEFAULT_SETTINGS.businessName}</h3>
             <p>Trusted gadgets, accessories, repairs, design, and digital services in ${settings.location || DEFAULT_SETTINGS.location}.</p>
-            <form class="newsletter"><input placeholder="Email for offers" aria-label="Newsletter email"><button class="btn-secondary">Join</button></form>
           </div>
           <div><h4>Categories</h4><a href="/phones">Phones</a><a href="/laptops">Laptops</a><a href="/macbooks">MacBooks</a><a href="/accessories">Accessories</a><a href="/services">Services</a></div>
           <div><h4>Support</h4><a href="/cart.html">Cart</a><a href="/checkout.html">Checkout</a><a href="tel:${phoneHref}">Call ${phone}</a><a href="${whatsAppLink()}" target="_blank" rel="noopener">WhatsApp</a></div>
-          <div><h4>Social</h4><a href="${settings.facebook}" target="_blank" rel="noopener">Facebook</a><a href="${settings.instagram}" target="_blank" rel="noopener">Instagram</a><a href="${settings.tiktok}" target="_blank" rel="noopener">TikTok</a><a href="${settings.x}" target="_blank" rel="noopener">X</a><a href="${settings.youtube}" target="_blank" rel="noopener">YouTube</a></div>
+          <div class="footer-social"><h4>Follow us</h4><div class="footer-social-links"><a href="${settings.facebook}" target="_blank" rel="noopener" aria-label="Facebook">f</a><a href="${settings.instagram}" target="_blank" rel="noopener" aria-label="Instagram">◎</a><a href="${settings.tiktok}" target="_blank" rel="noopener" aria-label="TikTok">♪</a><a href="${settings.x}" target="_blank" rel="noopener" aria-label="X">𝕏</a><a href="${settings.youtube}" target="_blank" rel="noopener" aria-label="YouTube">▶</a></div></div>
         </div>
         <div class="st-container" style="padding:0 0 18px;color:#c9c0dd">© 2026 ${settings.businessName || DEFAULT_SETTINGS.businessName}. All rights reserved.</div>
       </footer>
@@ -1154,7 +1154,6 @@ const SurgeStore = (() => {
         </section>
         <aside class="promo-card"><span class="eyebrow">Today only</span><h3>Order by WhatsApp or cart</h3><p>Ask for availability, delivery and warranty before you buy.</p><a class="btn-whatsapp" href="${whatsAppLink()}" target="_blank" rel="noopener">Chat now</a></aside>
       </div>
-      <div class="trust-strip"><div>Fast delivery</div><div>Warranty support</div><div>Secure payment</div><div>Tested gadgets</div></div>
       ${homeCollectionShell("Flash Sales", "/search.html?deals=flash", "flash")}
       ${homeCollectionShell("Top Phones", "/phones", "phones")}
       ${homeCollectionShell("Laptops and MacBooks", "/laptops", "computers")}
@@ -1187,19 +1186,7 @@ const SurgeStore = (() => {
       section.dataset.rendered = "true";
     };
     const sections = [...root.querySelectorAll("[data-home-collection]")];
-    renderSection(sections[0]);
-    if (!("IntersectionObserver" in window)) {
-      sections.slice(1).forEach(renderSection);
-      return;
-    }
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        renderSection(entry.target);
-        observer.unobserve(entry.target);
-      });
-    }, { rootMargin: "500px 0px" });
-    sections.slice(1).forEach((section) => observer.observe(section));
+    sections.forEach(renderSection);
   }
 
   function collection(title, items, href) {
