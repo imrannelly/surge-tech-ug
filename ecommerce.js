@@ -1419,9 +1419,7 @@ const SurgeStore = (() => {
     const design = services.filter((service) => (service.serviceGroup || "design") === "design");
     const repair = services.filter((service) => service.serviceGroup === "repair");
     root.innerHTML = `
-      <section class="page-hero services-hero"><span class="eyebrow">Surge Tech Services</span><h1>Design, websites, and device repair support</h1><p>Talk to the right person fast. Choose a design service to chat with a designer, or a repair service to chat with a technician.</p></section>
-      <section class="section service-intro"><div><h2>Professional help for your brand and devices</h2><p>We support businesses, students, creators, and everyday tech users with clear communication, practical timelines, and WhatsApp follow-up.</p></div><a class="btn-whatsapp" href="${whatsAppLink()}" target="_blank" rel="noopener">WhatsApp Surge Tech</a></section>
-      <section class="section"><div class="section-head"><h2>Graphic Design Services</h2><span>Branding, digital content, and visual design</span></div><div class="service-grid">${design.map(serviceCard).join("")}</div></section>
+      <section class="section"><div class="section-head services-section-head"><h1>Graphic Design Services in Kampala</h1><span>Branding, digital content, and visual design</span></div><div class="service-grid">${design.map(serviceCard).join("")}</div></section>
       <section class="section"><div class="section-head"><h2>Repair Services</h2><span>Laptop, phone, software, and diagnosis support</span></div><div class="service-grid">${repair.map(serviceCard).join("")}</div></section>
       <section class="section service-cta"><h2>Need something custom?</h2><p>Send us your request and we will guide you on the requirements and next steps.</p><a class="btn-whatsapp" href="${whatsAppLink()}" target="_blank" rel="noopener">Start a WhatsApp chat</a></section>
     `;

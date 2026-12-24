@@ -1196,6 +1196,7 @@ svg{
 }
 
 /* Compact benefits, footer, statistics and service catalogue. */
+.services-section-head h1{font-size:var(--font-2xl);margin:0;font-weight:900;color:var(--st-navy);line-height:1.25}
 .home-benefits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px auto;color:var(--st-navy);font-weight:700;font-size:13px}
 .home-benefits div{display:flex;align-items:center;justify-content:center;gap:8px}
 .home-benefits span{color:var(--st);font-size:17px}
